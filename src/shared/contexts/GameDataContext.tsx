@@ -51,7 +51,7 @@ export interface GameDataContextState {
   gold: number; // For UI reactivity
 }
 
-interface GameDataContextType {
+export interface GameDataContextType {
   gameData: GameDataContextState;
   isGameLoaded: boolean;
   saveGame: () => void;
