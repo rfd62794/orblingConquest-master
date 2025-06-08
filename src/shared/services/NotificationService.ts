@@ -1,7 +1,7 @@
 import type {
   ToastActionElement,
   ToastProps,
-} from "@/components/ui/toast";
+} from '../../components/ui/toast';
 import type { ReactNode } from "react"; // Using ReactNode for title/description
 
 const TOAST_LIMIT = 1;
