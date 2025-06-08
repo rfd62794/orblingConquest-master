@@ -4,6 +4,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import './globals.css';
 import { DebugProvider } from '@/contexts/DebugContext';
 import { GameDataProvider } from '@/contexts/GameDataContext'; // Import GameDataProvider
+import { ErrorBoundary } from '@/components/ui/error-boundary';
 
 export const metadata: Metadata = {
   title: 'Orbling Conquest',
@@ -24,8 +25,10 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <DebugProvider>
-          <GameDataProvider> {/* Wrap AppShell (or children directly) with GameDataProvider */}
-            <AppShell>{children}</AppShell>
+          <GameDataProvider>
+            <ErrorBoundary>
+              <AppShell>{children}</AppShell>
+            </ErrorBoundary>
           </GameDataProvider>
         </DebugProvider>
       </body>
