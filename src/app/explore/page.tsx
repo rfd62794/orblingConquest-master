@@ -79,7 +79,7 @@ export default function ExplorePage() {
           </p>
         );
         if (battleOutcome.individualResults && battleOutcome.individualResults.length > 0) {
-          battleOutcome.individualResults.forEach((res, index) => {
+          battleOutcome.individualResults.forEach((res: any, index: any) => {
             if (res.didLevelUp) {
               outcomeMessages.push(
                 <p key={`levelup-${res.id}-${index}`} className="text-sm mt-1 flex items-center gap-1">
