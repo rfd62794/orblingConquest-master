@@ -10,7 +10,7 @@ import { Icons } from "@/components/icons";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState } from "react";
 import { ConditionalImage } from "@/components/ui/conditional-image";
-import { useGameData } from "@/contexts/GameDataContext"; // Import useGameData
+import { useGameData } from "@/shared/contexts/GameDataContext"; // Import useGameData
 import { useToast } from '../../shared/hooks/use-toast';
 
 
