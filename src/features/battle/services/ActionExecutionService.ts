@@ -18,11 +18,11 @@ export class ActionExecutionService {
     const target = getOrblingWithLatestStatsUtil(targetInput, playerParty, enemyParty);
 
     if (!attacker || attacker.currentHp <= 0) {
-      this.battleActions.addLogMessage(`${attackerInput.name} is defeated and cannot attack.`);
+      this.battleActions.addLogMessage(`${(attackerInput as Orbling).name} is defeated and cannot attack.`);
       return;
     }
     if (!target) {
-      this.battleActions.addLogMessage(`Target ${targetInput.name} not found or invalid for attack.`);
+      this.battleActions.addLogMessage(`Target ${(targetInput as Orbling).name} not found or invalid for attack.`);
       return;
     }
      if (target.currentHp <= 0) {
