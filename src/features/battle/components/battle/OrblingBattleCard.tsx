@@ -6,8 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { EditableName, type EditableNameHandles } from "@/components/ui/editable-name";
-import { OrblingDisplay } from "@/components/orbling/OrblingDisplay";
-import type { Orbling } from "@/services/BattleStateService"; // Updated import
+import { OrblingDisplay } from "@/features/orbling/components/orbling/OrblingDisplay";
+import type { Orbling } from "@/features/battle/services/BattleStateService"; // Updated import
 import { getRoleIconComponent, Icons } from "@/components/icons";
 
 export interface OrblingBattleCardProps {
