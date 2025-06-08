@@ -14,9 +14,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useGameData, type PlayerOrbling } from '../../shared/contexts/GameDataContext';
 import { EditableName } from "@/components/ui/editable-name";
-import { OrblingDisplay } from "@/components/orbling/OrblingDisplay";
+import { OrblingDisplay } from "@/features/orbling/components/orbling/OrblingDisplay";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { ROLE_CORE_DATA, type RoleCoreData, type Skill } from "@/data/roleCoreData";
+import { ROLE_CORE_DATA, type RoleCoreData, type Skill } from "@/features/orbling/data/roleCoreData";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface SkillDetailsModalProps {
