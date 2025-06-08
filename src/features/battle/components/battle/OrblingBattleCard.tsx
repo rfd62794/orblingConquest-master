@@ -57,6 +57,9 @@ export function OrblingBattleCard({ orbling, onClick, isSelected, isTargetable, 
             disabled={!orbling.isPlayer || isDefeated}
             externalTriggerRef={orbling.isPlayer ? editableNameRef : undefined}
           />
+          {orbling.defending && !isDefeated && (
+            <Icons.ShieldCheck className="h-4 w-4 text-blue-500 ml-1" title="Defending" />
+          )}
           {orbling.isPlayer && !isDefeated && (
             <Icons.PencilIcon
               className="h-3 w-3 text-muted-foreground hover:text-primary cursor-pointer ml-1"
@@ -65,6 +68,9 @@ export function OrblingBattleCard({ orbling, onClick, isSelected, isTargetable, 
           )}
         </div>
         <Badge variant={orbling.isPlayer ? "default" : "destructive"} className="text-xs mb-0.5">{orbling.role}</Badge>
+        {orbling.defending && !isDefeated && (
+          <Badge variant="outline" className="text-xs ml-1 bg-blue-100 text-blue-700 border-blue-300">Defending</Badge>
+        )}
         <div className="w-full text-xs space-y-0.5">
           <div className="flex items-center justify-between"><span>HP:</span><span>{orbling.currentHp}/{orbling.maxHp}</span></div>
           <Progress value={(orbling.currentHp / orbling.maxHp) * 100} className="h-1" indicatorClassName={orbling.isPlayer ? "bg-green-500" : "bg-red-500"} />
