@@ -30,7 +30,7 @@ export interface BattleOutcome {
 }
 
 // --- Zustand Store Definition ---
-interface BattleState {
+export interface BattleState {
   playerParty: Orbling[];
   enemyParty: Orbling[];
   battleLog: string[];

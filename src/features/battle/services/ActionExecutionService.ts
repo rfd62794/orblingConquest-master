@@ -1,6 +1,6 @@
 
 // src/services/ActionExecutionService.ts
-import type { Orbling, BattleState, BattleStateActions, useBattleStateStore } from './BattleStateService';
+import type { Orbling, BattleState, BattleActions, useBattleStateStore } from './BattleStateService';
 import { getOrblingWithLatestStatsUtil } from '@/lib/battleUtils';
 
 export class ActionExecutionService {
