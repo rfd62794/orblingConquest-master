@@ -4,13 +4,13 @@
 import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
-import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/services/BattleStateService";
-import { BattleInitializationService } from "@/services/BattleInitializationService";
-import { BattleFlowService } from "@/services/BattleFlowService";
-import { ActionExecutionService } from "@/services/ActionExecutionService";
-import { AIControllerService } from "@/services/AIControllerService";
-import { BattleOutcomeService } from "@/services/BattleOutcomeService";
-import { AUTO_BATTLE_ACTION_DELAY, ENEMY_ACTION_DELAY, PLAYER_ACTION_DELAY } from "@/data/battleConstants";
+import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
+import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
+import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
+import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
+import { AIControllerService } from "@/features/battle/services/AIControllerService";
+import { BattleOutcomeService } from "@/features/battle/services/BattleOutcomeService";
+import { AUTO_BATTLE_ACTION_DELAY, ENEMY_ACTION_DELAY, PLAYER_ACTION_DELAY } from "@/features/battle/data/battleConstants";
 
 export type { Orbling, BattleOutcome };
 
