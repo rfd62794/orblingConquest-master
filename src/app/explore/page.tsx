@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useBattleLogic } from "@/hooks/useBattleLogic";
-import { useGameData } from "@/contexts/GameDataContext";
+import { useGameData } from '../../shared/contexts/GameDataContext';
 import { useToast } from '../../shared/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal, Award, Star, Zap, MapPin } from "lucide-react";

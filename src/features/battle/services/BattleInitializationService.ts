@@ -1,7 +1,7 @@
 
 // src/services/BattleInitializationService.ts
 import type { Orbling, BattleStateActions } from './BattleStateService';
-import type { PlayerOrbling as ContextPlayerOrbling, GameDataContextState as GameData } from '@/contexts/GameDataContext'; // Updated to GameDataContextState
+import type { PlayerOrbling as ContextPlayerOrbling, GameDataContextState as GameData } from '../../../shared/contexts/GameDataContext'; // Updated to GameDataContextState
 import { ENEMY_L1_BASIC_ORBLING_STATS, ENEMY_L3_STATS_BY_ROLE, POSSIBLE_ENEMY_ROLES_L3 } from '@/data/battleConstants';
 
 export interface InitializeBattleResult {

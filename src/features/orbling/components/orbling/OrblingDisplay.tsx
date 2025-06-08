@@ -3,7 +3,7 @@ import React from 'react';
 import { BaseOrblingSvg } from './BaseOrblingSvg';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import type { PlayerOrbling } from '@/contexts/GameDataContext'; // For role prop typing
+import type { PlayerOrbling } from '../../../shared/contexts/GameDataContext'; // For role prop typing
 
 interface OrblingDisplayProps {
   orbling: Pick<PlayerOrbling, 'role' | 'name'>; // Pass role and name for accessibility

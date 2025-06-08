@@ -1,7 +1,7 @@
 
 // src/services/OrblingDataService.ts
 
-import type { PlayerOrbling, PlayerOrblingStats } from "@/contexts/GameDataContext"; // Using type from context for now
+import type { PlayerOrbling, PlayerOrblingStats } from '../../../shared/contexts/GameDataContext'; // Using type from context for now
 import { OrblingStatEngineService } from "./OrblingStatEngineService"; // Assuming this exists for stat calcs
 import { ROLE_CORE_DATA } from "@/data/roleCoreData"; // For applying role core stat mods
 

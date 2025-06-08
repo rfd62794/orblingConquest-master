@@ -1,7 +1,7 @@
 
 // src/services/BattleOutcomeService.ts
 import type { BattleOutcome, Orbling as BattleOrbling, LevelUpResult, BattleStateActions } from './BattleStateService';
-import type { GameDataContextType } from '@/contexts/GameDataContext';
+import type { GameDataContextType } from '../../../shared/contexts/GameDataContext';
 import { XP_REWARD_PER_BATTLE, RP_REWARD_PER_BATTLE } from '@/data/battleConstants';
 
 export class BattleOutcomeService {

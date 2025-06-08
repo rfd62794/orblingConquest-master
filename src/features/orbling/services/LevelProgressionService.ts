@@ -1,7 +1,7 @@
 
 // src/services/LevelProgressionService.ts
 import { OrblingDataService } from './OrblingDataService';
-import type { PlayerOrbling, PlayerOrblingStats, LevelUpResult } from '@/contexts/GameDataContext'; // Using types from context for consistency
+import type { PlayerOrbling, PlayerOrblingStats, LevelUpResult } from '../../../shared/contexts/GameDataContext'; // Using types from context for consistency
 
 const XP_TO_LEVEL_UP = 100; // Centralize this constant
 

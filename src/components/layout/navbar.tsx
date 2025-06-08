@@ -12,8 +12,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { useDebug } from "@/contexts/DebugContext";
-import { useGameData } from "@/contexts/GameDataContext";
+import { useDebug } from '../../shared/contexts/DebugContext';
+import { useGameData } from '../../shared/contexts/GameDataContext';
 import { downloadBaseOrblingAsPng } from "@/lib/utils";
 import {
   DropdownMenu,

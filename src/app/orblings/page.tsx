@@ -12,7 +12,7 @@ import { Users, Zap, HeartHandshake, CheckCircle, XCircle, BedDouble, ShieldChec
 import { Icons, getRoleIconComponent } from "@/components/icons"; 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { useGameData, type PlayerOrbling } from "@/contexts/GameDataContext";
+import { useGameData, type PlayerOrbling } from '../../shared/contexts/GameDataContext';
 import { EditableName } from "@/components/ui/editable-name";
 import { OrblingDisplay } from "@/components/orbling/OrblingDisplay";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";

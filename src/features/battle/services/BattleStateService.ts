@@ -2,7 +2,7 @@
 "use client";
 
 import { create } from 'zustand';
-import type { PlayerOrblingStats as ContextPlayerOrblingStats, LevelUpResult as ContextLevelUpResult } from "@/contexts/GameDataContext";
+import type { PlayerOrblingStats as ContextPlayerOrblingStats, LevelUpResult as ContextLevelUpResult } from '../../../shared/contexts/GameDataContext';
 
 // --- Type Definitions ---
 interface OrblingStats {

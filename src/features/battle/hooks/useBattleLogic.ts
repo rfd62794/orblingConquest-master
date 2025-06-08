@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useCallback, useMemo, useRef } from "react";
-import { useGameData } from "@/contexts/GameDataContext";
+import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/services/BattleStateService";
 import { BattleInitializationService } from "@/services/BattleInitializationService";
