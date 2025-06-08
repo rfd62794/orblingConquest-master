@@ -245,22 +245,18 @@ export default function BattlePage() {
             >
               <Icons.Warrior className="mr-2" />Attack
             </Button>
-            <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
-              <Icons.Mage className="mr-2" />Use Skill (Not Implemented)
-            </Button>
-            <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
-              <Icons.Knight className="mr-2" />Defend (Not Implemented)
-            </Button>
-            <Button variant="ghost" className="w-full text-muted-foreground" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>Pass Turn / Use Item (Not Implemented)</Button>
-          </CardContent>
-        </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">Battle Log</CardTitle>
-            <CardDescription>Events of the battle.</CardDescription>
-          </CardHeader>
-          <CardContent className="h-[150px] overflow-y-auto bg-muted/30 p-3 rounded-md text-sm space-y-1.5">
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Battle Log</CardTitle>
+          <CardDescription>Events of the battle.</CardDescription>
+        </CardHeader>
+        <CardContent className="h-[150px] overflow-y-auto bg-muted/30 p-3 rounded-md text-sm space-y-1.5">
+          {battleLog.map((log, index) => (
+            <p key={index} className="leading-tight">{log}</p>
+          ))}
+        </CardContent>
+      </Card>
             {battleLog.map((log, index) => (
               <p key={index} className="leading-tight">{log}</p>
             ))}
