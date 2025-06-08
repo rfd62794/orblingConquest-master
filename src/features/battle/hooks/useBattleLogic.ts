@@ -154,12 +154,9 @@ export function useBattleLogic() {
       if (currentBattleStateFromStore.showActionButtons !== false) battleStore.setShowActionButtons(false);
       if (currentBattleStateFromStore.isTargeting !== false) battleStore.setIsTargeting(false);
       // For AI/auto-battle, activePlayerOrbling is usually null during the AI's "thinking"
-      const expectedActiveOrblingForAI = null; 
-      if (currentBattleStateFromStore.activePlayerOrbling?.id !== expectedActiveOrblingForAI?.id ||
-          (currentBattleStateFromStore.activePlayerOrbling && !expectedActiveOrblingForAI) ||
-          (!currentBattleStateFromStore.activePlayerOrbling && expectedActiveOrblingForAI)
-      ) {
-          battleStore.setActivePlayerOrbling(expectedActiveOrblingForAI);
+      const expectedActiveOrblingForAI: Orbling | null = null;
+      if (currentBattleStateFromStore.activePlayerOrbling !== null) {
+          battleStore.setActivePlayerOrbling(null);
       }
 
       battleStore.addLogMessage(`${actor.name} is preparing their move...`);
