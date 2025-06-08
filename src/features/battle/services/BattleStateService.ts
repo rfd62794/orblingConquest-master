@@ -18,6 +18,7 @@ export interface Orbling extends OrblingStats {
   currentHp: number;
   currentMp: number;
   level: number;
+  defending?: boolean;
 }
 
 export interface LevelUpResult extends ContextLevelUpResult {}
@@ -93,6 +94,18 @@ const initialBattleState: BattleState = {
 console.log('[BattleStateService.ts] File evaluated at:', new Date().toLocaleTimeString());
 
 export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
+  setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => {
+    set(state => {
+      const partyKey = isPlayer ? 'playerParty' : 'enemyParty';
+      const updatedParty = state[partyKey].map(o =>
+        o.id === orblingId ? { ...o, defending } : o
+      );
+      return {
+        ...state,
+        [partyKey]: updatedParty,
+      };
+    });
+  },
   ...initialBattleState,
   // Action implementations:
   setPlayerParty: (party) => set({ playerParty: party }),

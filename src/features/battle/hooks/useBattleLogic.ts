@@ -180,6 +180,21 @@ export function useBattleLogic() {
     }
   }, [currentActorId, gameOver, isAutoBattleEnabled]); // Removed battleFlowService, aiControllerService from deps
 
+  const onDefendClick = useCallback(() => {
+    const currentStoreState = useBattleStateStore.getState();
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
+    battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
+    battleFlowService.advanceTurn();
+  }, [battleStore, battleFlowService]);
+
+  const onPassTurnClick = useCallback(() => {
+    const currentStoreState = useBattleStateStore.getState();
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} passes their turn.`);
+    battleFlowService.advanceTurn();
+  }, [battleStore, battleFlowService]);
+
   const onAttackClick = useCallback(() => {
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state
     if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
@@ -287,5 +302,7 @@ export function useBattleLogic() {
     toggleAutoBattle,
     currentActorForDisplay,
     isBattleReady,
+    onDefendClick,
+    onPassTurnClick,
   };
 }
