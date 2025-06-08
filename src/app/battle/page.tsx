@@ -228,7 +228,7 @@ export default function BattlePage() {
             <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
               <Icons.Mage className="mr-2" />Use Skill (Not Implemented)
             </Button>
-            <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
+            <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
               <Icons.Knight className="mr-2" />Defend (Not Implemented)
             </Button>
             <Button variant="ghost" className="w-full text-muted-foreground" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>Pass Turn / Use Item (Not Implemented)</Button>
