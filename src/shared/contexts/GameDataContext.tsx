@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '../../shared/hooks/use-toast';
 import { OrblingDataService } from "../../features/orbling/services/OrblingDataService";
 import { InventoryService, type PlayerMaterial } from "../../shared/services/InventoryService";
 import { ExplorationTrackingService } from "../../features/explore/services/ExplorationTrackingService";
