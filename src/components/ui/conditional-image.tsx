@@ -2,7 +2,7 @@
 'use client';
 
 import NextImage, { type ImageProps as NextImageProps } from 'next/image';
-import { useDebug } from '../../contexts/DebugContext';
+import { useDebug } from '../../shared/contexts/DebugContext';
 import { cn } from '@/lib/utils';
 
 interface ConditionalImageProps extends NextImageProps {
