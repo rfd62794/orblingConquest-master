@@ -58,7 +58,7 @@ export function OrblingBattleCard({ orbling, onClick, isSelected, isTargetable, 
             externalTriggerRef={orbling.isPlayer ? editableNameRef : undefined}
           />
           {orbling.defending && !isDefeated && (
-            <Icons.ShieldCheck className="h-4 w-4 text-blue-500 ml-1" title="Defending" />
+            <Icons.Knight className="h-4 w-4 text-blue-500 ml-1" />
           )}
           {orbling.isPlayer && !isDefeated && (
             <Icons.PencilIcon
