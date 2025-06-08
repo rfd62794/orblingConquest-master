@@ -119,7 +119,7 @@ export default function BattlePage() {
                       id="auto-battle-switch-main"
                       checked={isAutoBattleEnabled}
                       onCheckedChange={toggleAutoBattle}
-                      disabled={isProcessingTurn || gameOver}
+                      disabled={isProcessingTurn || !!gameOver}
                     />
                     <Label htmlFor="auto-battle-switch-main" className="text-sm whitespace-nowrap">
                       Auto-Battle {isAutoBattleEnabled ? "ON" : "OFF"}
