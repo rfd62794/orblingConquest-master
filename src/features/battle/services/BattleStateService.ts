@@ -47,7 +47,7 @@ interface BattleState {
   isProcessingTurn: boolean;
 }
 
-interface BattleActions {
+export interface BattleActions {
   setPlayerParty: (party: Orbling[]) => void;
   setEnemyParty: (party: Orbling[]) => void;
   addLogMessage: (message: string) => void;

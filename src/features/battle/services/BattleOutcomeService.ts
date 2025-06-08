@@ -1,19 +1,19 @@
 
 // src/services/BattleOutcomeService.ts
-import type { BattleOutcome, Orbling as BattleOrbling, LevelUpResult, BattleStateActions } from './BattleStateService';
-import type { GameDataContextType } from '../../../shared/contexts/GameDataContext';
+import type { BattleOutcome, Orbling as BattleOrbling, LevelUpResult, BattleActions } from './BattleStateService';
+import type { GameDataContextState } from '../../../shared/contexts/GameDataContext';
 import { XP_REWARD_PER_BATTLE, RP_REWARD_PER_BATTLE } from '@/features/battle/data/battleConstants';
 
 export class BattleOutcomeService {
-  private gameDataManager: Pick<GameDataContextType, 'awardBattleRewards' | 'updatePlayerOrblingBattleStats' | 'incrementCurrentAreaWins' | 'saveGame'>;
+  private gameDataManager: Pick<GameDataContextState, 'awardBattleRewards' | 'updatePlayerOrblingBattleStats' | 'incrementCurrentAreaWins' | 'saveGame'>;
   private toast: (options: { title: string; description?: string; variant?: "default" | "destructive", duration?: number }) => void;
-  private battleActions: BattleStateActions;
+  private battleActions: BattleActions;
 
 
   constructor(
-    gameDataManager: Pick<GameDataContextType, 'awardBattleRewards' | 'updatePlayerOrblingBattleStats' | 'incrementCurrentAreaWins' | 'saveGame'>,
+    gameDataManager: Pick<GameDataContextState, 'awardBattleRewards' | 'updatePlayerOrblingBattleStats' | 'incrementCurrentAreaWins' | 'saveGame'>,
     toast: (options: { title: string; description?: string; variant?: "default" | "destructive", duration?: number }) => void,
-    battleActions: BattleStateActions
+    battleActions: BattleActions
   ) {
     this.gameDataManager = gameDataManager;
     this.toast = toast;
