@@ -129,7 +129,7 @@ export function useBattleLogic() {
       return; 
     }
     
-    const newActivePlayerOrbling = actor.isPlayer && !currentBattleStateFromStore.isAutoBattleEnabled ? actor : null;
+    const newActivePlayerOrbling: Orbling | null = actor.isPlayer && !currentBattleStateFromStore.isAutoBattleEnabled ? actor : null;
 
     if (actor.isPlayer && !currentBattleStateFromStore.isAutoBattleEnabled) { // Manual Player Turn
       console.log(`[BattleLogic] Main Turn Effect: Manual turn for ${actor.name}. Setting up UI, ensuring lock is released.`);
@@ -137,7 +137,7 @@ export function useBattleLogic() {
       if (currentBattleStateFromStore.showActionButtons !== true) battleStore.setShowActionButtons(true);
       if (currentBattleStateFromStore.isTargeting !== false) battleStore.setIsTargeting(false);
       
-      if (currentBattleStateFromStore.activePlayerOrbling?.id !== newActivePlayerOrbling?.id || 
+      if ((currentBattleStateFromStore.activePlayerOrbling?.id ?? null) !== (newActivePlayerOrbling?.id ?? null) || 
           (currentBattleStateFromStore.activePlayerOrbling && !newActivePlayerOrbling) ||
           (!currentBattleStateFromStore.activePlayerOrbling && newActivePlayerOrbling)
       ) {
