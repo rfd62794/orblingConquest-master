@@ -27,6 +27,7 @@ export default function BattlePage() {
     selectedTarget,
     isTargeting,
     gameOver,
+    battleOutcome,
     // battleOutcome, // Not directly used in UI here, ExplorePage handles summary
     showActionButtons,
     roundCount,
