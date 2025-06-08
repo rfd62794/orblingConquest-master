@@ -66,6 +66,7 @@ interface GameDataContextType {
   awardBattleRewards: (rewards: Array<{ orblingId: number; xpGained: number; rpGained: number }>) => LevelUpResult[];
   incrementCurrentAreaWins: () => void;
   getPlayerOrblings: () => PlayerOrbling[]; // Expose a getter for orblings
+  addOrbling: (orblingData: Omit<PlayerOrbling, 'id'>) => PlayerOrbling | undefined;
 }
 
 const GameDataContext = createContext<GameDataContextType | undefined>(undefined);
@@ -307,6 +308,21 @@ export const GameDataProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
 
+  const addOrbling = useCallback((orblingData: Omit<PlayerOrbling, 'id'>): PlayerOrbling | undefined => {
+    const result = OrblingDataService.addOrbling(orblingData);
+    if (result.success && result.orbling) {
+      syncContextStateFromServices();
+      return result.orbling;
+    } else {
+      toast({
+        title: "Failed to Add Orbling",
+        description: result.error || "Unknown error occurred.",
+        variant: "destructive",
+      });
+      return undefined;
+    }
+  }, [toast, syncContextStateFromServices]);
+
   return (
     <GameDataContext.Provider value={{
       gameData: contextState, // Use the local contextState
@@ -323,6 +339,7 @@ export const GameDataProvider = ({ children }: { children: ReactNode }) => {
       awardBattleRewards,
       incrementCurrentAreaWins,
       getPlayerOrblings,
+      addOrbling,
     }}>
       {children}
     </GameDataContext.Provider>
