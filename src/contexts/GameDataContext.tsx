@@ -249,13 +249,26 @@ export const GameDataProvider = ({ children }: { children: ReactNode }) => {
         
         let newStats = orbling.stats;
         if (didLevelUp) {
-          const updatedOrbling = OrblingDataService.applyLevelUp(orbling.id, levelsGained);
-          if (updatedOrbling) {
-            newStats = updatedOrbling.stats;
+          const result = OrblingDataService.applyLevelUp(orbling.id, levelsGained);
+          if (result.success && result.orbling) {
+            newStats = result.orbling.stats;
             // Individual level up toast removed from here
+          } else {
+            toast({
+              title: "Level Up Failed",
+              description: result.error || "Unknown error occurred during level up.",
+              variant: "destructive",
+            });
           }
         } else {
-           OrblingDataService.updateOrbling(orbling);
+          const updateResult = OrblingDataService.updateOrbling(orbling);
+          if (!updateResult.success) {
+            toast({
+              title: "Failed to Update Orbling",
+              description: updateResult.error || "Unknown error occurred.",
+              variant: "destructive",
+            });
+          }
         }
         
         const finalOrblingState = OrblingDataService.getOrbling(reward.orblingId) || orbling;
