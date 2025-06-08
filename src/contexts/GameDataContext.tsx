@@ -156,10 +156,17 @@ export const GameDataProvider = ({ children }: { children: ReactNode }) => {
   }, [toast, syncContextStateFromServices]);
 
   const updateOrblingName = useCallback((orblingId: number, newName: string) => {
-    if (OrblingDataService.updateOrblingName(orblingId, newName)) {
+    const result = OrblingDataService.updateOrblingName(orblingId, newName);
+    if (result.success) {
       syncContextStateFromServices();
+    } else {
+      toast({
+        title: "Failed to Update Name",
+        description: result.error || "Unknown error occurred.",
+        variant: "destructive",
+      });
     }
-  }, [syncContextStateFromServices]);
+  }, [toast, syncContextStateFromServices]);
 
   const toggleActivePartyMember = useCallback((orblingId: number) => {
     const result = OrblingDataService.toggleActivePartyMember(orblingId);
@@ -189,16 +196,31 @@ export const GameDataProvider = ({ children }: { children: ReactNode }) => {
   }, [toast, syncContextStateFromServices]);
 
   const updatePlayerOrblingBattleStats = useCallback((orblingId: number, finalHp: number, finalMp: number) => {
-    if (OrblingDataService.updateOrblingBattleStats(orblingId, finalHp, finalMp)) {
+    const result = OrblingDataService.updateOrblingBattleStats(orblingId, finalHp, finalMp);
+    if (result.success) {
       syncContextStateFromServices();
+    } else {
+      toast({
+        title: "Failed to Update Battle Stats",
+        description: result.error || "Unknown error occurred.",
+        variant: "destructive",
+      });
     }
-  }, [syncContextStateFromServices]);
+  }, [toast, syncContextStateFromServices]);
 
   const restAllOrblings = useCallback(() => {
-    OrblingDataService.restAllOrblings();
-    syncContextStateFromServices();
-    toast({ title: "Party Rested", description: "All Orblings have been restored." });
-    saveGame();
+    const result = OrblingDataService.restAllOrblings();
+    if (result.success) {
+      syncContextStateFromServices();
+      toast({ title: "Party Rested", description: "All Orblings have been restored." });
+      saveGame();
+    } else {
+      toast({
+        title: "Failed to Rest Party",
+        description: result.error || "Unknown error occurred.",
+        variant: "destructive",
+      });
+    }
   }, [toast, saveGame, syncContextStateFromServices]);
 
   const getMaterialQuantity = useCallback((materialName: string): number => {
