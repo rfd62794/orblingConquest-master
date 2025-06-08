@@ -31,9 +31,17 @@ export class ActionExecutionService {
     }
 
     // Simple damage calculation (ATK - DEF)
-    const damage = Math.max(1, attacker.atk - target.def); // Ensure at least 1 damage
-    this.battleActions.addLogMessage(`${attacker.name} attacks ${target.name} for ${damage} damage!`);
-    
+    let damage = Math.max(1, attacker.atk - target.def); // Ensure at least 1 damage
+    let defendingMsg = '';
+    if (target.defending) {
+      const reduced = Math.floor(damage / 2) || 1;
+      defendingMsg = ` (defending: reduced to ${reduced})`;
+      damage = reduced;
+      // Clear defending flag after being attacked
+      this.battleActions.setOrblingDefending(target.id, target.isPlayer, false);
+    }
+    this.battleActions.addLogMessage(`${attacker.name} attacks ${target.name} for ${damage} damage!${defendingMsg}`);
+
     // updateOrblingHpInParty returns true if the target was defeated
     const targetDefeated = this.battleActions.updateOrblingHpInParty(target.id, damage, target.isPlayer);
     
