@@ -4,12 +4,12 @@
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { OrblingDataService } from "../services/OrblingDataService";
-import { InventoryService, type PlayerMaterial } from "../services/InventoryService";
-import { ExplorationTrackingService } from "../services/ExplorationTrackingService";
-import { SerializationService } from "../services/SerializationService";
-import { StorageAdapterService } from "../services/StorageAdapterService";
-import { LevelProgressionService } from "../services/LevelProgressionService"; // Ensure this service is created/imported
+import { OrblingDataService } from "../../features/orbling/services/OrblingDataService";
+import { InventoryService, type PlayerMaterial } from "../../shared/services/InventoryService";
+import { ExplorationTrackingService } from "../../features/explore/services/ExplorationTrackingService";
+import { SerializationService } from "../../shared/services/SerializationService";
+import { StorageAdapterService } from "../../shared/services/StorageAdapterService";
+import { LevelProgressionService } from "../../features/orbling/services/LevelProgressionService"; // Ensure this service is created/imported
 
 // --- Interfaces ---
 // PlayerOrbling and PlayerOrblingStats should ideally come from OrblingDataService types if defined there
