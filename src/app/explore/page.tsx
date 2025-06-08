@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { useBattleLogic } from "@/hooks/useBattleLogic";
+import { useBattleLogic } from "@/features/battle/hooks/useBattleLogic";
 import { useGameData } from '../../shared/contexts/GameDataContext';
 import { useToast } from '../../shared/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
