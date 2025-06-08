@@ -221,11 +221,11 @@ export default function BattlePage() {
             <Button
               className="w-full"
               onClick={onAttackClick}
-              disabled={!showActionButtons || !activePlayerOrbling || gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+              disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
             >
               <Icons.Warrior className="mr-2" />Attack
             </Button>
-            <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
+            <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
               <Icons.Mage className="mr-2" />Use Skill (Not Implemented)
             </Button>
             <Button variant="outline" className="w-full" disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}>
