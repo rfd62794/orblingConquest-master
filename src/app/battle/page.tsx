@@ -127,10 +127,29 @@ export default function BattlePage() {
                   </div>
                 )}
                 {gameOver && (
-                  <Badge variant={gameOver === "player_win" ? "default" : "destructive"} className="text-lg">
-                    {gameOver === "player_win" ? "Victory!" : "Defeat!"}
-                  </Badge>
-                )}
+  <>
+    <Badge variant={gameOver === "player_win" ? "default" : "destructive"} className="text-lg">
+      {gameOver === "player_win" ? "Victory!" : "Defeat!"}
+    </Badge>
+    {gameOver === "player_win" && battleOutcome && (
+      <div className="mt-4 p-4 rounded bg-green-50 border border-green-200 text-green-900 min-w-[220px]">
+        <div className="font-bold mb-2">Rewards</div>
+        <div>Total XP: {battleOutcome.totalXpAwarded}</div>
+        <div>Total RP: {battleOutcome.totalRpAwarded}</div>
+        <div className="mt-2">
+          <div className="font-semibold">Level Up Results:</div>
+          <ul>
+            {battleOutcome.individualResults.map(result => (
+              <li key={result.id}>
+                {result.name}: {result.didLevelUp ? `Leveled up to ${result.newLevel}!` : `+${result.xpGained} XP, +${result.rpGained} RP`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )}
+  </>
+)}
             </div>
           </div>
         </CardHeader>
