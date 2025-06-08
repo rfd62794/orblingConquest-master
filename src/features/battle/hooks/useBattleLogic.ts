@@ -120,7 +120,7 @@ export function useBattleLogic() {
         return;
     }
 
-    const currentBattleStateFromStore = useBattleStateStore.getState(); // Get fresh state for decisions
+    const currentBattleStateFromStore: FullBattleStore = useBattleStateStore.getState(); // Get fresh state for decisions
     const actor = [...currentBattleStateFromStore.playerParty, ...currentBattleStateFromStore.enemyParty].find(o => o.id === currentActorId);
 
     if (!actor || actor.currentHp <= 0) {
