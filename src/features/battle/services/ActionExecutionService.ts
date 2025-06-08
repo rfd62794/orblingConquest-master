@@ -31,19 +31,19 @@ export class ActionExecutionService {
     }
 
     // Simple damage calculation (ATK - DEF)
-    let damage = Math.max(1, attacker.atk - target.def); // Ensure at least 1 damage
+    let damage = Math.max(1, attacker!.atk - target!.def); // Ensure at least 1 damage
     let defendingMsg = '';
-    if (target.defending) {
+    if (target!.defending) {
       const reduced = Math.floor(damage / 2) || 1;
       defendingMsg = ` (defending: reduced to ${reduced})`;
       damage = reduced;
       // Clear defending flag after being attacked
-      this.battleActions.setOrblingDefending(target.id, target.isPlayer, false);
+      this.battleActions.setOrblingDefending(target!.id, target!.isPlayer, false);
     }
-    this.battleActions.addLogMessage(`${attacker.name} attacks ${target.name} for ${damage} damage!${defendingMsg}`);
+    this.battleActions.addLogMessage(`${attacker!.name} attacks ${target!.name} for ${damage} damage!${defendingMsg}`);
 
     // updateOrblingHpInParty returns true if the target was defeated
-    const targetDefeated = this.battleActions.updateOrblingHpInParty(target.id, damage, target.isPlayer);
+    const targetDefeated = this.battleActions.updateOrblingHpInParty(target!.id, damage, target!.isPlayer);
     
     // Note: Game over checks are handled by BattleFlowService after an action.
   }
