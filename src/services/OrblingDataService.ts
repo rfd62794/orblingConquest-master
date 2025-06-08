@@ -90,80 +90,110 @@ export const OrblingDataService = {
     return [...playerOrblingsStore];
   },
 
-  addOrbling(orblingData: Omit<PlayerOrbling, 'id'>): PlayerOrbling {
-    const newOrbling: PlayerOrbling = { ...orblingData, id: nextOrblingId++ };
-    playerOrblingsStore.push(newOrbling);
-    return newOrbling;
-    // TODO: Implement actual persistent storage (e.g., LocalStorage, backend API)
-  },
-
-  updateOrbling(updatedOrbling: PlayerOrbling): boolean {
-    const index = playerOrblingsStore.findIndex(orbling => orbling.id === updatedOrbling.id);
-    if (index !== -1) {
-      playerOrblingsStore[index] = { ...updatedOrbling };
-      return true;
+  addOrbling(orblingData: Omit<PlayerOrbling, 'id'>): { success: boolean; orbling?: PlayerOrbling; error?: string } {
+    try {
+      const newOrbling: PlayerOrbling = { ...orblingData, id: nextOrblingId++ };
+      playerOrblingsStore.push(newOrbling);
+      return { success: true, orbling: newOrbling };
+    } catch (error) {
+      console.error('Failed to add orbling:', error);
+      return { success: false, error: (error as Error).message };
     }
-    return false;
   },
 
-  updateOrblingName(orblingId: number, newName: string): boolean {
-    const orbling = this.getOrbling(orblingId);
-    if (orbling) {
+  updateOrbling(updatedOrbling: PlayerOrbling): { success: boolean; error?: string } {
+    try {
+      const idx = playerOrblingsStore.findIndex(o => o.id === updatedOrbling.id);
+      if (idx === -1) {
+        return { success: false, error: 'Orbling not found' };
+      }
+      playerOrblingsStore[idx] = updatedOrbling;
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to update orbling:', error);
+      return { success: false, error: (error as Error).message };
+    }
+  },
+
+  updateOrblingName(orblingId: number, newName: string): { success: boolean; error?: string } {
+    try {
+      const orbling = playerOrblingsStore.find(o => o.id === orblingId);
+      if (!orbling) {
+        return { success: false, error: 'Orbling not found' };
+      }
       orbling.name = newName.trim() || orbling.name;
-      return this.updateOrbling(orbling);
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to update orbling name:', error);
+      return { success: false, error: (error as Error).message };
     }
-    return false;
   },
 
-  updateOrblingBattleStats(orblingId: number, finalHp: number, finalMp: number): boolean {
-    const orbling = this.getOrbling(orblingId);
-    if (orbling) {
+  updateOrblingBattleStats(orblingId: number, finalHp: number, finalMp: number): { success: boolean; error?: string } {
+    try {
+      const orbling = playerOrblingsStore.find(o => o.id === orblingId);
+      if (!orbling) {
+        return { success: false, error: 'Orbling not found' };
+      }
       orbling.currentHp = Math.max(0, finalHp); // Ensure HP isn't negative
       orbling.currentMp = Math.max(0, finalMp); // Ensure MP isn't negative
-      return this.updateOrbling(orbling);
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to update orbling battle stats:', error);
+      return { success: false, error: (error as Error).message };
     }
-    return false;
   },
 
-  restAllOrblings(): PlayerOrbling[] {
-    playerOrblingsStore.forEach(orbling => {
-      orbling.currentHp = orbling.stats.hp;
-      orbling.currentMp = orbling.stats.mp;
-    });
-    return [...playerOrblingsStore];
+  restAllOrblings(): { success: boolean; orblings?: PlayerOrbling[]; error?: string } {
+    try {
+      playerOrblingsStore.forEach(orbling => {
+        orbling.currentHp = orbling.stats.hp;
+        orbling.currentMp = orbling.stats.mp;
+      });
+      return { success: true, orblings: playerOrblingsStore };
+    } catch (error) {
+      console.error('Failed to rest all orblings:', error);
+      return { success: false, error: (error as Error).message };
+    }
   },
 
-  toggleActivePartyMember(orblingId: number): { success: boolean, orblings?: PlayerOrbling[] } {
-    const orbling = this.getOrbling(orblingId);
-    if (!orbling) {
-      return { success: false };
-    }
-
-    const currentActiveParty = playerOrblingsStore.filter(o => o.isActivePartyMember);
-    const isCurrentlyActive = currentActiveParty.some(o => o.id === orblingId);
-
-    if (isCurrentlyActive) {
-      orbling.isActivePartyMember = false;
-    } else {
-      if (currentActiveParty.length >= 3) {
-        return { success: false }; // Party full
+  toggleActivePartyMember(orblingId: number): { success: boolean; orblings?: PlayerOrbling[]; error?: string } {
+    try {
+      const idx = playerOrblingsStore.findIndex(o => o.id === orblingId);
+      if (idx === -1) {
+        return { success: false, error: 'Orbling not found' };
       }
-      orbling.isActivePartyMember = true;
+      const currentActiveParty = playerOrblingsStore.filter(o => o.isActivePartyMember);
+      const isCurrentlyActive = currentActiveParty.some(o => o.id === orblingId);
+
+      if (isCurrentlyActive) {
+        playerOrblingsStore[idx].isActivePartyMember = false;
+      } else {
+        if (currentActiveParty.length >= 3) {
+          return { success: false, error: 'Party full' }; // Party full
+        }
+        playerOrblingsStore[idx].isActivePartyMember = true;
+      }
+      return { success: true, orblings: playerOrblingsStore };
+    } catch (error) {
+      console.error('Failed to toggle active party member:', error);
+      return { success: false, error: (error as Error).message };
     }
-    this.updateOrbling(orbling);
-    return { success: true, orblings: [...playerOrblingsStore] };
   },
 
-  applyLevelUp(orblingId: number, levelsGained: number): PlayerOrbling | undefined {
-    const orbling = this.getOrbling(orblingId);
-    if (!orbling) return undefined;
+  applyLevelUp(orblingId: number, levelsGained: number): { success: boolean; orbling?: PlayerOrbling; error?: string } {
+    try {
+      const orbling = playerOrblingsStore.find(o => o.id === orblingId);
+      if (!orbling) {
+        return { success: false, error: 'Orbling not found' };
+      }
 
-    const oldLevel = orbling.level;
-    orbling.level += levelsGained;
+      const oldLevel = orbling.level;
+      orbling.level += levelsGained;
 
-    // Apply base stat gains from leveling
-    const statGains = STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE[orbling.role] || STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE["Basic Orbling"];
-    for (let i = 0; i < levelsGained; i++) {
+      // Apply base stat gains from leveling
+      const statGains = STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE[orbling.role] || STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE["Basic Orbling"];
+      for (let i = 0; i < levelsGained; i++) {
         orbling.stats.hp += statGains.hp || 0;
         orbling.stats.mp += statGains.mp || 0;
         orbling.stats.atk += statGains.atk || 0;
