@@ -3,7 +3,7 @@
 
 import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useGameData } from "@/contexts/GameDataContext";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome } from "@/services/BattleStateService";
 import { getOrblingWithLatestStatsUtil } from "./battleUtils";
 import { BattleInitializationService } from "@/services/BattleInitializationService"; // Import BattleInitializationService

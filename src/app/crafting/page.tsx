@@ -11,7 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState } from "react";
 import { ConditionalImage } from "@/components/ui/conditional-image";
 import { useGameData } from "@/contexts/GameDataContext"; // Import useGameData
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from '../../shared/hooks/use-toast';
 
 
 // GDD Aligned Craftable Role Cores (Static Data)
