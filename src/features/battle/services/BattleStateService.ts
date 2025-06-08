@@ -68,10 +68,13 @@ export interface BattleActions {
   setIsAutoBattleEnabled: (enabled: boolean) => void;
   setIsProcessingTurn: (processing: boolean) => void;
   initializeBattleParties: (playerParty: Orbling[], enemyParty: Orbling[]) => void;
+  setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => void;
 }
 
 // Combine State and Actions into a single type for the store
-export interface FullBattleStore extends BattleState, BattleActions {}
+export interface FullBattleStore extends BattleState, BattleActions {
+  setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => void;
+}
 
 const initialBattleState: BattleState = {
   playerParty: [],
