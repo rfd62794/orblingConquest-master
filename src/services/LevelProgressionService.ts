@@ -29,13 +29,16 @@ export const LevelProgressionService = {
     let finalStats = orbling.stats; // Default to current stats
 
     if (didLevelUp) {
-      const updatedOrblingAfterLevelUp = OrblingDataService.applyLevelUp(orbling.id, levelsGained);
-      if (updatedOrblingAfterLevelUp) {
-        finalStats = updatedOrblingAfterLevelUp.stats;
+      const result = OrblingDataService.applyLevelUp(orbling.id, levelsGained);
+      if (result.success && result.orbling) {
+        finalStats = result.orbling.stats;
         // OrblingDataService.applyLevelUp already updates the store and handles stat recalculation
       } else {
         // Should not happen if orbling was found initially
         console.error(`Error applying level up for orbling ID: ${orblingId}`);
+        if (result.error) {
+          console.error(result.error);
+        }
         OrblingDataService.updateOrbling(orbling); // Save XP/RP gains even if level up application failed
       }
     } else {
