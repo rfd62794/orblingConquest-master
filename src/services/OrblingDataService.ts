@@ -71,7 +71,21 @@ const initialPlayerOrblingsData: PlayerOrbling[] = [
 /**
  * Service responsible for managing persistent player-owned Orbling instances.
  */
-export const OrblingDataService = {
+// Define the type for all methods in OrblingDataService
+export interface OrblingDataServiceType {
+  loadOrblings(orblings?: PlayerOrbling[]): void;
+  getOrbling(id: number): PlayerOrbling | undefined;
+  getAllOrblings(): PlayerOrbling[];
+  addOrbling(orblingData: Omit<PlayerOrbling, 'id'>): { success: boolean; orbling?: PlayerOrbling; error?: string };
+  updateOrbling(updatedOrbling: PlayerOrbling): { success: boolean; error?: string };
+  updateOrblingName(orblingId: number, newName: string): { success: boolean; error?: string };
+  updateOrblingBattleStats(orblingId: number, finalHp: number, finalMp: number): { success: boolean; error?: string };
+  restAllOrblings(): { success: boolean; orblings?: PlayerOrbling[]; error?: string };
+  toggleActivePartyMember(orblingId: number): { success: boolean; orblings?: PlayerOrbling[]; error?: string };
+  applyLevelUp(orblingId: number, levelsGained: number): { success: boolean; orbling?: PlayerOrbling; error?: string };
+}
+
+export const OrblingDataService: OrblingDataServiceType = {
   loadOrblings(orblings?: PlayerOrbling[]): void {
     playerOrblingsStore = orblings ? [...orblings] : [...initialPlayerOrblingsData.map(o => ({...o}))]; // Deep copy initial data
     // Determine the next ID based on loaded orblings
@@ -201,32 +215,19 @@ export const OrblingDataService = {
         orbling.stats.matk += statGains.matk || 0;
         orbling.stats.mdef += statGains.mdef || 0;
         orbling.stats.spd += statGains.spd || 0;
+      }
+
+      // Re-apply Role Core modifications to the new base stats (simplified)
+      // ... (existing comments remain)
+      orbling.currentHp = orbling.stats.hp; // Full heal on level up
+      orbling.currentMp = orbling.stats.mp;
+
+      this.updateOrbling(orbling);
+      return { success: true, orbling };
+    } catch (error) {
+      console.error('Failed to apply level up:', error);
+      return { success: false, error: (error as Error).message };
     }
-
-    // Re-apply Role Core modifications to the new base stats
-    // This is a simplified approach. A more robust OrblingStatEngineService would be better.
-    const roleCoreDefinition = ROLE_CORE_DATA.find(rc => rc.name === orbling.roleCore || rc.id === orbling.roleCore.toLowerCase().replace(/\s+/g, '_'));
-
-    // Reset to base stats before applying core, to avoid double-applying percentage mods if core changes
-    // This part needs a proper stat engine to do correctly.
-    // For now, we assume role cores provide flat bonuses or the STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE already considers role.
-    // A true stat engine would:
-    // 1. Calculate L1 base stats.
-    // 2. Add level-up gains (purely from level).
-    // 3. Then apply role core percentage modifiers.
-
-    // Simplified: Assume orbling.stats are the true base stats for the current level and role
-    // and Role Cores provide flat modifiers on top, or are already factored in by STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE.
-    // The GDD's stat modifier table for Role Cores suggests percentage-based modifications.
-    // This indicates a need for a more sophisticated stat calculation if Role Cores can change.
-    // For now, the current structure implies that orbling.stats already includes Role Core effects.
-    // Let's assume STAT_GAINS_PER_LEVEL_BY_ROLE_FOR_SERVICE provides the combined level+role gain.
-
-    orbling.currentHp = orbling.stats.hp; // Full heal on level up
-    orbling.currentMp = orbling.stats.mp;
-
-    this.updateOrbling(orbling);
-    return orbling;
   },
 };
 
