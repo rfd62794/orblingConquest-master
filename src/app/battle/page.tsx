@@ -9,12 +9,12 @@ import { Icons } from "@/components/icons";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useBattleLogic } from "@/hooks/useBattleLogic";
+import { useBattleLogic } from "@/features/battle/hooks/useBattleLogic";
 import { ConditionalImage } from "@/components/ui/conditional-image";
-import { OrblingBattleCard } from "@/components/battle/OrblingBattleCard";
+import { OrblingBattleCard } from "@/features/battle/components/battle/OrblingBattleCard";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { useBattleStateStore } from "@/services/BattleStateService"; // For resetting state
+import { useBattleStateStore } from "@/features/battle/services/BattleStateService"; // For resetting state
 
 export default function BattlePage() {
   const router = useRouter();
