@@ -8,6 +8,8 @@ import { Menu, MoreVertical } from "lucide-react";
 
 import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { useSettingsStore } from "@/features/settings/useSettingsStore";
+import { Tooltip } from "@/components/ui/tooltip"; // If you have a tooltip component
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -36,6 +38,27 @@ const navItems: NavItem[] = [
   { href: "/crafting", title: "Crafting", icon: Icons.Crafting },
   { href: "/story", title: "Story", icon: Icons.Story },
 ];
+
+function AutoBattleToggle({ desktop = false }: { desktop?: boolean }) {
+  const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
+  const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
+  const id = desktop ? "auto-battle-toggle-desktop" : "auto-battle-toggle-mobile";
+
+  return (
+    <div className={`flex items-center space-x-2${desktop ? '' : ' mt-2'}`} title="Auto-Battle remains enabled for all battles until turned off here.">
+      <Label htmlFor={id} className="cursor-pointer">
+        <Icons.Sparkles className="h-5 w-5 text-primary" />
+      </Label>
+      <Switch
+        id={id}
+        checked={isAutoBattleEnabled}
+        onCheckedChange={setIsAutoBattleEnabled}
+        aria-label="Toggle Auto-Battle"
+      />
+      <span className="text-xs text-muted-foreground">Auto-Battle</span>
+    </div>
+  );
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -137,18 +160,7 @@ export function Navbar() {
         <div className="ml-auto hidden md:flex items-center space-x-2">
           {renderDebugToggle(debugToggleIdDesktop)}
           {/* Persistent Auto-Battle Toggle */}
-          <div className="flex items-center space-x-2" title="Auto-Battle remains enabled for all battles until turned off here.">
-            <Label htmlFor="auto-battle-toggle-desktop" className="cursor-pointer">
-              <Icons.Lightning className="h-5 w-5 text-primary" />
-            </Label>
-            <Switch
-              id="auto-battle-toggle-desktop"
-              checked={useSettingsStore.getState().isAutoBattleEnabled}
-              onCheckedChange={useSettingsStore.getState().setIsAutoBattleEnabled}
-              aria-label="Toggle Auto-Battle"
-            />
-            <span className="text-xs text-muted-foreground">Auto-Battle</span>
-          </div>
+          <AutoBattleToggle desktop />
           {renderGameActions()}
         </div>
 
@@ -191,18 +203,7 @@ export function Navbar() {
                 <div className="px-3 py-2">
                     {renderDebugToggle(debugToggleIdMobile)}
                     {/* Persistent Auto-Battle Toggle for Mobile */}
-                    <div className="flex items-center space-x-2 mt-2" title="Auto-Battle remains enabled for all battles until turned off here.">
-                      <Label htmlFor="auto-battle-toggle-mobile" className="cursor-pointer">
-                        <Icons.Lightning className="h-5 w-5 text-primary" />
-                      </Label>
-                      <Switch
-                        id="auto-battle-toggle-mobile"
-                        checked={useSettingsStore.getState().isAutoBattleEnabled}
-                        onCheckedChange={useSettingsStore.getState().setIsAutoBattleEnabled}
-                        aria-label="Toggle Auto-Battle"
-                      />
-                      <span className="text-xs text-muted-foreground">Auto-Battle</span>
-                    </div>
+                    <AutoBattleToggle />
                 </div>
                 <div className="px-1 py-1">
                  {renderGameActions(true)}
