@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useBattleLogic } from "@/features/battle/hooks/useBattleLogic";
+import { useSettingsStore } from "@/features/settings/useSettingsStore";
 import { ConditionalImage } from "@/components/ui/conditional-image";
 import { OrblingBattleCard } from "@/features/battle/components/battle/OrblingBattleCard";
 import { Switch } from "@/components/ui/switch";
@@ -36,11 +37,13 @@ export default function BattlePage() {
     onTargetSelect,
     currentActorForDisplay,
     updateOrblingName,
-    isAutoBattleEnabled,
-    toggleAutoBattle,
     isProcessingTurn,
     isBattleReady,
   } = useBattleLogic();
+
+  // Use global persistent auto-battle toggle
+  const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
+  const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
 
   const resetBattleStateInStore = useBattleStateStore(state => state.resetBattleState);
 
@@ -119,7 +122,7 @@ export default function BattlePage() {
                     <Switch
                       id="auto-battle-switch-main"
                       checked={isAutoBattleEnabled}
-                      onCheckedChange={toggleAutoBattle}
+                      onCheckedChange={setIsAutoBattleEnabled}
                       disabled={isProcessingTurn || !!gameOver}
                     />
                     <Label htmlFor="auto-battle-switch-main" className="text-sm whitespace-nowrap">
