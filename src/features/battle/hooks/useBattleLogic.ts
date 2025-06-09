@@ -197,15 +197,17 @@ export function useBattleLogic() {
   }, [battleStore, battleFlowService]);
 
   const onPassTurnClick = useCallback(() => {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState();
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} passes their turn.`);
     battleFlowService.advanceTurn();
   }, [battleStore, battleFlowService]);
 
   const onAttackClick = useCallback(() => {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
     
     console.log("[BattleLogic] onAttackClick: Requesting target selection.");
     battleStore.setIsTargeting(true);
@@ -214,13 +216,14 @@ export function useBattleLogic() {
   }, [battleStore]); // Dependencies are minimal, relies on fresh state read
 
   const onTargetSelect = useCallback((target: Orbling) => {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state
     const currentActivePlayerOrbling = currentStoreState.activePlayerOrbling;
 
-    if (currentStoreState.gameOver || !currentActivePlayerOrbling || currentActivePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) {
+    if (currentStoreState.gameOver || !currentActivePlayerOrbling || currentActivePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) {
       if (currentStoreState.isTargeting) { 
         battleStore.setIsTargeting(false); 
-        if(!currentStoreState.isAutoBattleEnabled && currentActivePlayerOrbling && currentActivePlayerOrbling.currentHp > 0 && !currentStoreState.showActionButtons) {
+        if(!isAutoBattleEnabled && currentActivePlayerOrbling && currentActivePlayerOrbling.currentHp > 0 && !currentStoreState.showActionButtons) {
           battleStore.setShowActionButtons(true);
         }
       }
