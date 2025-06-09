@@ -11,6 +11,20 @@
 - **Extensibility:** New features (skills, roles, UI components) can be added by expanding the store/actions and service modules.
 - **Structure:** Modular, with clear separation between state, logic, and UI (if implemented).
 
+## 1b. Current MVP Progress
+- **Battle System:** Fully functional turn-based combat with party management, turn queue, and stat-based action resolution.
+- **State Management:** All Orbling, party, and battle data is managed in a centralized Zustand store.
+- **Action Execution:** Attacks, defending, and HP updates are handled via dedicated service classes and store actions.
+- **Logging:** All major events (attacks, defeats, invalid actions) are logged for player feedback and debugging.
+- **Extensible Architecture:** Codebase is structured for easy addition of new skills, roles, and features.
+- **Type Safety:** All core logic is strictly typed for reliability and maintainability.
+
+**Planned/Not Yet Implemented:**
+- Breeding and generational progression
+- Advanced skill trees and Role Core crafting
+- Full UI/UX for battle and party management
+- Additional battle mechanics (status effects, buffs/debuffs, etc.)
+
 *   **Title:** Orbling Conquest
 *   **Genre:** Turn-Based Role-Playing Game (RPG)
 *   **Platform:** Platform-agnostic (focus on Web/Desktop for MVP)
