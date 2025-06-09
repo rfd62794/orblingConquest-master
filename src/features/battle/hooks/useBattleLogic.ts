@@ -47,7 +47,7 @@ export function useBattleLogic() {
       battleStore.setCurrentActorId(null);
       battleStore.setPlayerParty([]);
       battleStore.setEnemyParty([]);
-      battleStore.setBattleLog([]);
+      battleStore.clearBattleLog();
       battleStore.setRoundCount(1);
       battleStore.setGameOver(null);
       battleStore.setBattleOutcome(null);
