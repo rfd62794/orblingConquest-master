@@ -18,10 +18,14 @@
 *   **Game Concept:** The player's vessel crash-lands on an uncharted planet. The central, surviving section of the ship becomes wedged in the only entrance to a natural sanctuary, transforming it into a traversable barrier and the player's initial base of operations – the "Synthesis Lab." The player must research, train, and breed the native Orblings to survive and thrive. The MVP is centered on a tight, satisfying core loop of Battle -> Train -> Breed. (See `docs/lore_design_doc.md` for a detailed account of the crash.)
 
 ## 2. Core Gameplay Mechanics
-### 2.1 Battle System
-*   **Format:** Face-to-face, turn-based combat, similar to the classic Dragon Quest series. No grid or character positioning.
-*   **Party Size:** The player controls a party of up to 3 Orblings against enemy groups, which also consist of up to 3 combatants.
-*   **Turn Order:** Determined by each character's SPD (Speed) stat. At the start of each round, a turn queue is displayed.
+### 2.1 Battle System (Implemented)
+*   **Format:** Face-to-face, turn-based combat (no grid or positioning), inspired by classic JRPGs.
+*   **Party Size:** Up to 3 Orblings per side (player and enemy).
+*   **Turn Queue:** Calculated each round based on Orbling SPD stat, and displayed to the player.
+*   **Action Execution:** All actions (attack, defend, etc.) are handled by the `ActionExecutionService` TypeScript class, which uses methods from the Zustand store (`BattleStateService`).
+*   **Event Logging:** Every significant event (attacks, defeats, invalid targets, etc.) is recorded using the store’s `addLogMessage` action for player feedback and debugging.
+*   **Stat Updates:** HP, MP, and other stats are updated in real time using store actions (e.g., `updateOrblingHpInParty`, `setOrblingDefending`).
+*   **Extensibility:** The modular structure allows for new skills, roles, and battle mechanics to be added easily.
 
 ### 2.2 The Role Trinity (Team Balance)
 Balance is achieved through a classic Tank/Striker/Support trinity.
