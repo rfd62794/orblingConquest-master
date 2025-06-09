@@ -136,6 +136,19 @@ export function Navbar() {
 
         <div className="ml-auto hidden md:flex items-center space-x-2">
           {renderDebugToggle(debugToggleIdDesktop)}
+          {/* Persistent Auto-Battle Toggle */}
+          <div className="flex items-center space-x-2" title="Auto-Battle remains enabled for all battles until turned off here.">
+            <Label htmlFor="auto-battle-toggle-desktop" className="cursor-pointer">
+              <Icons.Lightning className="h-5 w-5 text-primary" />
+            </Label>
+            <Switch
+              id="auto-battle-toggle-desktop"
+              checked={useSettingsStore.getState().isAutoBattleEnabled}
+              onCheckedChange={useSettingsStore.getState().setIsAutoBattleEnabled}
+              aria-label="Toggle Auto-Battle"
+            />
+            <span className="text-xs text-muted-foreground">Auto-Battle</span>
+          </div>
           {renderGameActions()}
         </div>
 
@@ -177,6 +190,19 @@ export function Navbar() {
                 <DropdownMenuSeparator className="my-2"/>
                 <div className="px-3 py-2">
                     {renderDebugToggle(debugToggleIdMobile)}
+                    {/* Persistent Auto-Battle Toggle for Mobile */}
+                    <div className="flex items-center space-x-2 mt-2" title="Auto-Battle remains enabled for all battles until turned off here.">
+                      <Label htmlFor="auto-battle-toggle-mobile" className="cursor-pointer">
+                        <Icons.Lightning className="h-5 w-5 text-primary" />
+                      </Label>
+                      <Switch
+                        id="auto-battle-toggle-mobile"
+                        checked={useSettingsStore.getState().isAutoBattleEnabled}
+                        onCheckedChange={useSettingsStore.getState().setIsAutoBattleEnabled}
+                        aria-label="Toggle Auto-Battle"
+                      />
+                      <span className="text-xs text-muted-foreground">Auto-Battle</span>
+                    </div>
                 </div>
                 <div className="px-1 py-1">
                  {renderGameActions(true)}
