@@ -253,42 +253,6 @@ export default function BattlePage() {
               </Button>
               <Button
                 className="w-full"
-                onClick={() => {/* TODO: Replace with skill modal/handler */ alert('Skill action coming soon!'); }}
-                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
-              >
-                <Icons.SkillActive className="mr-2" />Skill
-              </Button>
-              <Button
-                className="w-full"
-                onClick={onDefendClick}
-                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
-              >
-                <Icons.Knight className="mr-2" />Defend
-              </Button>
-              <Button
-                className="w-full"
-                onClick={onPassTurnClick}
-                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
-              >
-                <Icons.Download className="mr-2" />Pass
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">Battle Log</CardTitle>
-            <CardDescription>Events of the battle.</CardDescription>
-          </CardHeader>
-          <CardContent className="h-[150px] overflow-y-auto bg-muted/30 p-3 rounded-md text-sm space-y-1.5">
-            {battleLog.map((log, index) => (
-              <p key={index} className="leading-tight">{log}</p>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-            <Button
-              className="w-full"
               onClick={() => {/* TODO: Replace with skill modal/handler */ alert('Skill action coming soon!'); }}
               disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
             >
