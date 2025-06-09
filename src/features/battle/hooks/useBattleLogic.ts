@@ -139,6 +139,21 @@ export function useBattleLogic() {
     
     const newActivePlayerOrbling: Orbling | null = actor.isPlayer && !isAutoBattleEnabled ? actor : null;
 
+    // --- FIX: Auto-battle player turn should trigger AI action immediately ---
+    if (actor.isPlayer && isAutoBattleEnabled) {
+      battleStore.setShowActionButtons(false);
+      battleStore.setIsTargeting(false);
+      battleStore.setIsProcessingTurn(true);
+      battleStore.addLogMessage(`Auto-Battle: ${actor.name} choosing action...`);
+      actionTimeoutRef.current = setTimeout(() => {
+        aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
+        if (!gameOverRef.current) battleFlowService.advanceTurn();
+        battleStore.setIsProcessingTurn(false);
+      }, AUTO_BATTLE_ACTION_DELAY);
+      return; // Prevent further processing in this effect run
+    }
+    // --- END FIX ---
+
     if (actor.isPlayer && !isAutoBattleEnabled) { // Manual Player Turn
       console.log(`[BattleLogic] Main Turn Effect: Manual turn for ${actor.name}. Setting up UI, ensuring lock is released.`);
       // Conditional UI updates
