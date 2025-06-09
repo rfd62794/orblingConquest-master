@@ -13,6 +13,7 @@ export const Icons = {
   Warrior: Swords,
   Archer: Target,
   Mage: Sparkles,
+  Sparkles: Sparkles,
   Cleric: HeartPulse,
   PencilIcon: Edit3,
   Bug: Bug,
