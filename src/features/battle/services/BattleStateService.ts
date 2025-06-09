@@ -94,6 +94,10 @@ const initialBattleState: BattleState = {
 console.log('[BattleStateService.ts] File evaluated at:', new Date().toLocaleTimeString());
 
 export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
+// ... store implementation ...
+}));
+
+export type FullBattleStore = ReturnType<typeof useBattleStateStore>;
   setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => {
     set(state => {
       const partyKey = isPlayer ? 'playerParty' : 'enemyParty';

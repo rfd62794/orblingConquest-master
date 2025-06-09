@@ -1,17 +1,17 @@
 
 // src/services/BattleFlowService.ts
-import type { BattleStateActions, Orbling, BattleState, BattleOutcome, useBattleStateStore } from './BattleStateService';
+import type { Orbling, BattleState, FullBattleStore } from './BattleStateService';
 import { getOrblingWithLatestStatsUtil } from '@/lib/battleUtils';
 import type { BattleOutcomeService } from './BattleOutcomeService';
 
 export class BattleFlowService {
   private getBattleState: () => BattleState;
-  private battleActions: ReturnType<typeof useBattleStateStore>; // Expecting the full store instance
+  private battleActions: FullBattleStore; // Strongly typed store instance
   private battleOutcomeService: BattleOutcomeService; 
 
   constructor(
     getBattleState: () => BattleState,
-    battleActions: ReturnType<typeof useBattleStateStore>, // Expecting the full store instance
+    battleActions: FullBattleStore,
     battleOutcomeService: BattleOutcomeService
   ) {
     this.getBattleState = getBattleState;
