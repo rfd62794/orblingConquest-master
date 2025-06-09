@@ -5,9 +5,9 @@ import { getOrblingWithLatestStatsUtil } from '@/lib/battleUtils';
 
 export class ActionExecutionService {
   private getBattleState: () => BattleState;
-  private battleActions: ReturnType<typeof useBattleStateStore>; // Expecting the full store instance
+  private battleActions: BattleActions; // Properly type the store instance with all available methods
 
-  constructor(getBattleState: () => BattleState, battleActions: ReturnType<typeof useBattleStateStore>) {
+  constructor(getBattleState: () => BattleState, battleActions: BattleActions) {
     this.getBattleState = getBattleState;
     this.battleActions = battleActions; // This is the store instance
   }
