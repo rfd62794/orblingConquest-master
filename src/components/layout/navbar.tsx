@@ -39,10 +39,16 @@ const navItems: NavItem[] = [
   { href: "/story", title: "Story", icon: Icons.Story },
 ];
 
+import { useEffect, useState } from "react";
+
 function AutoBattleToggle({ desktop = false }: { desktop?: boolean }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
   const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
   const id = desktop ? "auto-battle-toggle-desktop" : "auto-battle-toggle-mobile";
+
+  if (!mounted) return null;
 
   return (
     <div className={`flex items-center space-x-2${desktop ? '' : ' mt-2'}`} title="Auto-Battle remains enabled for all battles until turned off here.">
