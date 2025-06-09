@@ -22,6 +22,17 @@ export function useBattleLogic() {
   
   // Destructure all needed state and actions from the store
   const battleStore = useBattleStateStore();
+
+  // --- Add a robust reset function for all battle logic state ---
+  const resetBattleLogic = useCallback(() => {
+    if (actionTimeoutRef.current) {
+      clearTimeout(actionTimeoutRef.current);
+      actionTimeoutRef.current = null;
+    }
+    gameOverRef.current = null;
+    battleStore.setIsProcessingTurn(false);
+    // Add more resets as needed (UI flags, refs, etc.)
+  }, [battleStore]);
   const {
     playerParty, enemyParty, battleLog, turnQueue,
     gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
@@ -308,6 +319,7 @@ export function useBattleLogic() {
   }, [isGameLoaded, playerParty, enemyParty, gameOver]);
 
   return {
+    resetBattleLogic,
     playerParty, 
     enemyParty,
     battleLog,
