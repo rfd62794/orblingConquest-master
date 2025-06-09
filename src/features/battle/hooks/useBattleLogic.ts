@@ -333,7 +333,7 @@ export function useBattleLogic() {
     roundCount,
     isProcessingTurn, // Expose the reactive processing lock state
 
-    initializeBattle: initializeBattleWrapper,
+    initializeBattleWrapper,
     onAttackClick, 
     onTargetSelect,
     updateOrblingName: updateOrblingNameInBattle,
