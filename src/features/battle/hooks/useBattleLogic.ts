@@ -189,8 +189,9 @@ export function useBattleLogic() {
   }, [currentActorId, gameOver, isAutoBattleEnabled]); // Removed battleFlowService, aiControllerService from deps
 
   const onDefendClick = useCallback(() => {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState();
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || currentStoreState.isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
     battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
     battleFlowService.advanceTurn();
