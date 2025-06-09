@@ -25,13 +25,28 @@ export function useBattleLogic() {
 
   // --- Add a robust reset function for all battle logic state ---
   const resetBattleLogic = useCallback(() => {
+    console.log('[resetBattleLogic] Called');
     if (actionTimeoutRef.current) {
       clearTimeout(actionTimeoutRef.current);
       actionTimeoutRef.current = null;
     }
     gameOverRef.current = null;
-    battleStore.setIsProcessingTurn(false);
+    if (typeof battleStore.resetBattleState === 'function') {
+      console.log('[resetBattleLogic] Calling battleStore.resetBattleState()');
+      battleStore.resetBattleState();
+    } else {
+      console.warn('[resetBattleLogic] battleStore.resetBattleState not found');
+      battleStore.setIsProcessingTurn(false);
+    }
     // Add more resets as needed (UI flags, refs, etc.)
+    console.log('[resetBattleLogic] After reset:', {
+      playerParty: battleStore.playerParty,
+      enemyParty: battleStore.enemyParty,
+      turnQueue: battleStore.turnQueue,
+      currentActorId: battleStore.currentActorId,
+      isProcessingTurn: battleStore.isProcessingTurn,
+      gameOver: battleStore.gameOver,
+    });
   }, [battleStore]);
   const {
     playerParty, enemyParty, battleLog, turnQueue,
@@ -78,12 +93,8 @@ export function useBattleLogic() {
     if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
     
     // Call action directly on the store instance
-    // This was a diagnostic step, ensure it's the correct way if setIsProcessingTurn is indeed missing.
-    // battleStore.setIsProcessingTurn(false); 
-    // Forcing it via getState is a stronger check against stale closures for this specific initialization call.
     console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via fresh getState()");
     useBattleStateStore.getState().setIsProcessingTurn(false);
-
 
     gameOverRef.current = null; // Reset gameOverRef as a new battle starts
 
@@ -96,10 +107,22 @@ export function useBattleLogic() {
       );
       if (!battleStarted) {
         gameOverRef.current = useBattleStateStore.getState().gameOver; // Reflect immediate game over
+        console.warn('[initializeBattleWrapper] battleFlowService.startBattle returned false');
         return false;
       }
+      // Log state after initialization
+      const postInitState = useBattleStateStore.getState();
+      console.log('[initializeBattleWrapper] After startBattle:', {
+        playerParty: postInitState.playerParty,
+        enemyParty: postInitState.enemyParty,
+        turnQueue: postInitState.turnQueue,
+        currentActorId: postInitState.currentActorId,
+        isProcessingTurn: postInitState.isProcessingTurn,
+        gameOver: postInitState.gameOver,
+      });
       return true;
     } else {
+      console.warn('[initializeBattleWrapper] BattleInitializationService.initializeBattle failed', initialPartiesResult);
       return false;
     }
   }, [gameData, toast, battleFlowService, battleStore]); // battleStore added as it's used for actions
