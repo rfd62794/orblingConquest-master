@@ -6,11 +6,12 @@
 ## 1a. Technical Implementation
 
 - **Language:** TypeScript (strictly typed)
-- **State Management:** Zustand store (`BattleStateService.ts`)
+- **State Management:** Zustand store (`BattleStateService.ts`) and global persistent settings store (`useSettingsStore.ts`)
 - **Battle Logic:** Encapsulated in `ActionExecutionService.ts`, which manages turn order, attack logic, and state updates via store actions.
 - **Logging:** All significant battle events are logged using the store’s `addLogMessage` action.
 - **Extensibility:** New features (skills, roles, UI components) can be added by expanding the store/actions and service modules.
 - **Structure:** Modular, with clear separation between state, logic, and UI (if implemented).
+- **Persistent Settings:** The Auto-Battle toggle is managed globally via a dedicated settings store, persisted in `localStorage`, and respected by all battles and UI components.
 
 ## 1b. Current MVP Progress
 
@@ -43,6 +44,23 @@
   - Expansion of the battle system (e.g., new action types, advanced AI, multiplayer)
   - UI/UX enhancements and additional game modes
 - Future work will focus on breeding, deeper progression, and richer battle mechanics.
+
+---
+
+## 3. User Interface & Settings
+
+### 3.1 Persistent Auto-Battle Toggle
+
+- **Feature:** The game provides a global, persistent Auto-Battle toggle.
+- **Access:** The toggle is accessible from the Navbar (on all screens) and from the battle screen UI.
+- **Persistence:** The setting is saved in `localStorage` and persists across sessions and battles.
+- **Behavior:** When enabled, Auto-Battle is active for all battles until explicitly turned off by the player. The battle logic always respects this setting.
+- **Implementation:**
+  - Managed by a global Zustand settings store (`useSettingsStore.ts`).
+  - UI uses a consistent toggle switch, with a tooltip explaining persistence.
+  - There is no longer a local, per-battle Auto-Battle toggle; all logic references the global setting.
+
+---
 
 - **Title:** Orbling Conquest
 - **Genre:** Turn-Based Role-Playing Game (RPG)
