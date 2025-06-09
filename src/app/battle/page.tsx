@@ -39,13 +39,11 @@ export default function BattlePage() {
     updateOrblingName,
     isProcessingTurn,
     isBattleReady,
-    resetBattleLogic,
-    initializeBattleWrapper,
+    resetAndInitializeBattle,
   } = useBattleLogic();
 
   useEffect(() => {
-    resetBattleLogic();
-    initializeBattleWrapper();
+    resetAndInitializeBattle();
   }, []);
 
   // Use global persistent auto-battle toggle
