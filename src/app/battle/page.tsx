@@ -256,17 +256,18 @@ export default function BattlePage() {
               onClick={onDefendClick}
               disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
             >
-              <Icons.Shield className="mr-2" />Defend
+              <Icons.Knight className="mr-2" />Defend
             </Button>
             <Button
               className="w-full"
               onClick={onPassTurnClick}
               disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
             >
-              <Icons.SkipForward className="mr-2" />Pass
+              <Icons.Download className="mr-2" />Pass
             </Button>
           </div>
-
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Battle Log</CardTitle>
