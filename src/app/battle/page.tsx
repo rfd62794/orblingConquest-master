@@ -235,12 +235,6 @@ export default function BattlePage() {
                     gameOver ? "Battle Over" :
                       currentActorForDisplay && !currentActorForDisplay.isPlayer && !gameOver ? `Enemy Turn: ${currentActorForDisplay.name}` :
                         "Awaiting Action"}
-              </CardTitle>
-            <CardDescription>
-              {actionCardDescription}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
             <Button
               className="w-full"
               onClick={onAttackClick}
@@ -248,6 +242,28 @@ export default function BattlePage() {
             >
               <Icons.Warrior className="mr-2" />Attack
             </Button>
+            <Button
+              className="w-full"
+              onClick={() => {/* TODO: Replace with skill modal/handler */ alert('Skill action coming soon!'); }}
+              disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+            >
+              <Icons.SkillActive className="mr-2" />Skill
+            </Button>
+            <Button
+              className="w-full"
+              onClick={onDefendClick}
+              disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+            >
+              <Icons.Shield className="mr-2" />Defend
+            </Button>
+            <Button
+              className="w-full"
+              onClick={onPassTurnClick}
+              disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+            >
+              <Icons.SkipForward className="mr-2" />Pass
+            </Button>
+          </div>
 
       <Card>
         <CardHeader>
