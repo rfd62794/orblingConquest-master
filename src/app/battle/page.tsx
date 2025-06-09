@@ -40,10 +40,12 @@ export default function BattlePage() {
     isProcessingTurn,
     isBattleReady,
     resetBattleLogic,
+    initializeBattleWrapper,
   } = useBattleLogic();
 
   useEffect(() => {
     resetBattleLogic();
+    initializeBattleWrapper();
   }, []);
 
   // Use global persistent auto-battle toggle
