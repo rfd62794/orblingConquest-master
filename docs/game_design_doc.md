@@ -2,6 +2,15 @@
 # Orbling Conquest - MVP Game Design Document
 
 ## 1. Game Overview
+
+## 1a. Technical Implementation
+- **Language:** TypeScript (strictly typed)
+- **State Management:** Zustand store (`BattleStateService.ts`)
+- **Battle Logic:** Encapsulated in `ActionExecutionService.ts`, which manages turn order, attack logic, and state updates via store actions.
+- **Logging:** All significant battle events are logged using the store’s `addLogMessage` action.
+- **Extensibility:** New features (skills, roles, UI components) can be added by expanding the store/actions and service modules.
+- **Structure:** Modular, with clear separation between state, logic, and UI (if implemented).
+
 *   **Title:** Orbling Conquest
 *   **Genre:** Turn-Based Role-Playing Game (RPG)
 *   **Platform:** Platform-agnostic (focus on Web/Desktop for MVP)
