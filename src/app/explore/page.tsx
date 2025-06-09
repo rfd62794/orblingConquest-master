@@ -22,7 +22,7 @@ export default function ExplorePage() {
   const router = useRouter();
 
   // useBattleLogic is still needed here to initialize the battle state in Zustand
-  const { initializeBattle, battleOutcome, gameOver } = useBattleLogic();
+  const { initializeBattleWrapper, battleOutcome, gameOver } = useBattleLogic();
 
   const [postBattleMessage, setPostBattleMessage] = useState<string | React.ReactNode | null>(null);
 
@@ -50,7 +50,7 @@ export default function ExplorePage() {
     }
 
     setPostBattleMessage(null); // Clear previous battle messages
-    const battleInitializedSuccessfully = initializeBattle();
+    const battleInitializedSuccessfully = initializeBattleWrapper();
 
     if (battleInitializedSuccessfully) {
       // Instead of setting isActivelyExploring, navigate to the battle page
