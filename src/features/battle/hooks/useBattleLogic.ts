@@ -220,9 +220,10 @@ export function useBattleLogic() {
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state
     const currentActivePlayerOrbling = currentStoreState.activePlayerOrbling;
 
-    if (currentStoreState.gameOver || !currentActivePlayerOrbling || currentActivePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) {
+    if (currentStoreState.gameOver || !currentActivePlayerOrbling || currentActivePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !currentStoreState.isTargeting || useSettingsStore.getState().isAutoBattleEnabled || currentStoreState.isProcessingTurn) {
       if (currentStoreState.isTargeting) { 
         battleStore.setIsTargeting(false); 
+        const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
         if(!isAutoBattleEnabled && currentActivePlayerOrbling && currentActivePlayerOrbling.currentHp > 0 && !currentStoreState.showActionButtons) {
           battleStore.setShowActionButtons(true);
         }
