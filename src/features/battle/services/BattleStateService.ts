@@ -3,6 +3,7 @@
 
 import { create } from 'zustand';
 import type { PlayerOrblingStats as ContextPlayerOrblingStats, LevelUpResult as ContextLevelUpResult } from '../../../shared/contexts/GameDataContext';
+import { get } from 'http';
 
 // --- Type Definitions ---
 interface OrblingStats {
@@ -97,7 +98,7 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
 // ... store implementation ...
 }));
 
-export type FullBattleStore = ReturnType<typeof useBattleStateStore>;
+
   setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => {
     set(state => {
       const partyKey = isPlayer ? 'playerParty' : 'enemyParty';
