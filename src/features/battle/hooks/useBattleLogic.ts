@@ -163,7 +163,8 @@ export function useBattleLogic() {
     const actor = [...currentBattleStateFromStore.playerParty, ...currentBattleStateFromStore.enemyParty].find(o => o.id === currentActorId);
 
     // Get persistent Auto-Battle setting from global store
-    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    // Use the reactive value from the hook, not the imperative getter
+    // const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
 
     if (!actor || actor.currentHp <= 0) {
       if (!gameOverRef.current) battleFlowService.advanceTurn();
