@@ -127,7 +127,8 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
   setIsTargeting: (targeting) => set({ isTargeting: targeting }),
   setShowActionButtons: (show) => set({ showActionButtons: show }),
   setIsProcessingTurn: (processing) => {
-    // console.log('[BattleStateService] setIsProcessingTurn called with:', processing);
+    console.log('[DIAGNOSE setIsProcessingTurn]', processing, new Error().stack);
+    console.log('[DIAGNOSE setIsProcessingTurn]', processing, new Error().stack);
     set({ isProcessingTurn: processing });
   },
   initializeBattleParties: (playerParty, enemyParty) => set({

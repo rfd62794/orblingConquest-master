@@ -121,6 +121,8 @@ export function useBattleLogic() {
         initialPartiesResult.playerParty,
         initialPartiesResult.enemyParty
       );
+      // --- FORCE UNLOCK for new battle ---
+      useBattleStateStore.getState().setIsProcessingTurn(false);
       if (!battleStarted) {
         gameOverRef.current = useBattleStateStore.getState().gameOver; // Reflect immediate game over
         console.warn('[initializeBattleWrapper] battleFlowService.startBattle returned false');
