@@ -397,6 +397,7 @@ export function useBattleLogic() {
 
   return {
     resetBattleLogic,
+    resetAndInitializeBattle,
     playerParty, 
     enemyParty,
     battleLog,
