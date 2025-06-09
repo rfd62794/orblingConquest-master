@@ -24,15 +24,13 @@ export default function BattlePage() {
     enemyParty,  // Renamed from battleEnemyParty
     battleLog,
     turnQueue,
-    activePlayerOrbling, // This is the current actor if it's player's manual turn
+    activePlayerOrbling, 
     selectedTarget,
     isTargeting,
     gameOver,
     battleOutcome,
-    // battleOutcome, // Not directly used in UI here, ExplorePage handles summary
     showActionButtons,
     roundCount,
-    // initializeBattle, // Not called directly from BattlePage anymore; ExplorePage initializes
     onAttackClick,
     onTargetSelect,
     onDefendClick,
@@ -41,7 +39,12 @@ export default function BattlePage() {
     updateOrblingName,
     isProcessingTurn,
     isBattleReady,
+    resetBattleLogic,
   } = useBattleLogic();
+
+  useEffect(() => {
+    resetBattleLogic();
+  }, []);
 
   // Use global persistent auto-battle toggle
   const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
