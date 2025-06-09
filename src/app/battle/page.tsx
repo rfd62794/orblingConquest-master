@@ -279,14 +279,9 @@ export default function BattlePage() {
           ))}
         </CardContent>
       </Card>
-            {battleLog.map((log, index) => (
-              <p key={index} className="leading-tight">{log}</p>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
     </div>
-  );
+  </div>
+);
 }
 
     
