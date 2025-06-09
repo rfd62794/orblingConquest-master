@@ -153,6 +153,10 @@ Enemy Orblings mirror the roles available to the player, allowing for asset re-u
 
 ## 3. Core Progression Systems
 
+<!-- Core progression content remains here -->
+
+## 4. World & Lore (MVP Focus)
+
 - **The Crash:** The player's spacecraft experiences a catastrophic failure, crash-landing on an uncharted alien planet. The central, most durable section of the ship becomes wedged into the sole entrance of a natural, amphitheater-like sanctuary. This wreckage, while a barrier, also becomes a forced passage, its damaged but functional doors now controlling access. The ship's interior, particularly the "Synthesis Lab," forms the player's initial base of operations. (For a detailed narrative of the crash, see `docs/lore_design_doc.md`.)
 - **Genus Orbus:** The scientific classification for all orb-like beings.
 - **Species Orbling:** The adaptable species the player raises. For the MVP, this is the only species encountered.
