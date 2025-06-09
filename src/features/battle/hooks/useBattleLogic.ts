@@ -196,7 +196,9 @@ export function useBattleLogic() {
     if (actor.isPlayer && isAutoBattleEnabled) {
       battleStore.setShowActionButtons(false);
       battleStore.setIsTargeting(false);
-      battleStore.setIsProcessingTurn(true);
+      if (!isProcessingTurn) {
+        battleStore.setIsProcessingTurn(true);
+      }
       battleStore.addLogMessage(`Auto-Battle: ${actor.name} choosing action...`);
       actionTimeoutRef.current = setTimeout(() => {
         aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
@@ -224,7 +226,9 @@ export function useBattleLogic() {
 
     } else { // AI Turn or Auto-Battle Player Turn
       console.log(`[BattleLogic] Main Turn Effect: AI or Auto-battle for ${actor.name}. Acquiring lock for async action.`);
-      battleStore.setIsProcessingTurn(true); // Acquire lock BEFORE setTimeout
+      if (!isProcessingTurn) {
+        battleStore.setIsProcessingTurn(true); // Acquire lock BEFORE setTimeout
+      }
 
       // Conditional UI updates
       if (currentBattleStateFromStore.showActionButtons !== false) battleStore.setShowActionButtons(false);
