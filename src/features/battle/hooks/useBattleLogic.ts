@@ -5,6 +5,7 @@ import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
+import { useSettingsStore } from "@/features/settings/useSettingsStore";
 import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
 import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
 import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
@@ -24,9 +25,13 @@ export function useBattleLogic() {
   const {
     playerParty, enemyParty, battleLog, turnQueue,
     gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
-    showActionButtons, isAutoBattleEnabled, currentActorId, roundCount,
+    showActionButtons, currentActorId, roundCount,
     isProcessingTurn,
   } = battleStore;
+
+  // Use global persistent auto-battle toggle
+  const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
+  const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
 
   // Refs for mutable values that don't trigger re-renders but are needed in effects/callbacks
   const actionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -291,8 +296,6 @@ export function useBattleLogic() {
     battleOutcome,
     showActionButtons,
     roundCount,
-    isAutoBattleEnabled,
-    currentActorId,
     isProcessingTurn, // Expose the reactive processing lock state
 
     initializeBattle: initializeBattleWrapper,
