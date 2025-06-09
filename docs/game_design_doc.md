@@ -147,7 +147,7 @@ The player’s base of operations. Features include:
 ### 3.5 Enemy Design (MVP)
 
 Enemy Orblings mirror the roles available to the player, allowing for asset re-use and intuitive crafting loops.
-*   **Warrior Orbling:**
+- **Warrior Orbling:**
   - **Behavior:** A high-ATK, slow-moving threat. Uses Power Strike.
   - **Drops:** Chipped Blade Fragment (for Warrior Core crafting).
 - **Knight Orbling:**
