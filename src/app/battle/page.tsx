@@ -231,19 +231,62 @@ export default function BattlePage() {
       <div className="grid md:grid-cols-2 gap-8">
         <Card>
           <CardHeader>
-             <CardTitle className="font-headline">
-                {activePlayerOrbling && !gameOver && !isTargeting ? `Your Turn: ${activePlayerOrbling.name}` :
-                  isTargeting && !gameOver && activePlayerOrbling ? `Targeting for ${activePlayerOrbling.name}...` :
-                    gameOver ? "Battle Over" :
-                      currentActorForDisplay && !currentActorForDisplay.isPlayer && !gameOver ? `Enemy Turn: ${currentActorForDisplay.name}` :
-                        "Awaiting Action"}
-            <Button
-              className="w-full"
-              onClick={onAttackClick}
-              disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
-            >
-              <Icons.Warrior className="mr-2" />Attack
-            </Button>
+            <CardTitle className="font-headline">
+              {activePlayerOrbling && !gameOver && !isTargeting ? `Your Turn: ${activePlayerOrbling.name}` :
+                isTargeting && !gameOver && activePlayerOrbling ? `Targeting for ${activePlayerOrbling.name}...` :
+                  gameOver ? "Battle Over" :
+                    currentActorForDisplay && !currentActorForDisplay.isPlayer && !gameOver ? `Enemy Turn: ${currentActorForDisplay.name}` :
+                      "Awaiting Action"}
+            </CardTitle>
+            <CardDescription>
+              {actionCardDescription}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <Button
+                className="w-full"
+                onClick={onAttackClick}
+                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+              >
+                <Icons.Warrior className="mr-2" />Attack
+              </Button>
+              <Button
+                className="w-full"
+                onClick={() => {/* TODO: Replace with skill modal/handler */ alert('Skill action coming soon!'); }}
+                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+              >
+                <Icons.SkillActive className="mr-2" />Skill
+              </Button>
+              <Button
+                className="w-full"
+                onClick={onDefendClick}
+                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+              >
+                <Icons.Knight className="mr-2" />Defend
+              </Button>
+              <Button
+                className="w-full"
+                onClick={onPassTurnClick}
+                disabled={!showActionButtons || !activePlayerOrbling || !!gameOver || isTargeting || isAutoBattleEnabled || isProcessingTurn}
+              >
+                <Icons.Download className="mr-2" />Pass
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">Battle Log</CardTitle>
+            <CardDescription>Events of the battle.</CardDescription>
+          </CardHeader>
+          <CardContent className="h-[150px] overflow-y-auto bg-muted/30 p-3 rounded-md text-sm space-y-1.5">
+            {battleLog.map((log, index) => (
+              <p key={index} className="leading-tight">{log}</p>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
             <Button
               className="w-full"
               onClick={() => {/* TODO: Replace with skill modal/handler */ alert('Skill action coming soon!'); }}
