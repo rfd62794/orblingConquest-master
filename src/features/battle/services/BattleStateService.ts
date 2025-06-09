@@ -127,7 +127,7 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
   setIsTargeting: (targeting) => set({ isTargeting: targeting }),
   setShowActionButtons: (show) => set({ showActionButtons: show }),
   setIsProcessingTurn: (processing) => {
-    console.log('[DIAGNOSE setIsProcessingTurn]', processing, new Error().stack);
+    // DIAGNOSTIC: Log every call with stack trace
     console.log('[DIAGNOSE setIsProcessingTurn]', processing, new Error().stack);
     set({ isProcessingTurn: processing });
   },
