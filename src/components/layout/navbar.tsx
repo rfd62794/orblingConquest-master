@@ -43,7 +43,7 @@ import { useEffect, useState } from "react";
 
 // Dynamic import for client-only toggle
 import dynamic from 'next/dynamic';
-const AutoBattleToggle = dynamic(() => import('./ui/AutoBattleToggle'), { ssr: false });
+const AutoBattleToggle = dynamic(() => import('../ui/AutoBattleToggle'), { ssr: false });
 
 export function Navbar() {
   const pathname = usePathname();
