@@ -135,16 +135,7 @@ The player’s base of operations. Features include:
 - **Exploration:** The world is divided into biomes/zones, each with unique Orblings, resources, and challenges. Exploration is menu-driven for MVP.
 - **Encounters:** Random and scripted encounters occur during exploration, leading to battles, resource finds, or story events.
 
-## 5. User Interface (Planned)
-
-### 5.1 Battle UI
-
-- **Turn Queue Display:** Shows upcoming Orbling actions.
-- **Battle Log:** Displays all recent events and actions.
-- **Action Buttons:** Contextual actions (Attack, Defend, Skill, Item) for the selected Orbling.
-- **Orbling Panels:** Show current HP/MP, status, and buffs/debuffs for each party member.
-
-### 3.5 Enemy Design (MVP)
+### 2.6 Enemy Design (MVP)
 
 Enemy Orblings mirror the roles available to the player, allowing for asset re-use and intuitive crafting loops.
 - **Warrior Orbling:**
@@ -160,7 +151,7 @@ Enemy Orblings mirror the roles available to the player, allowing for asset re-u
   - **Behavior:** A high-MATK glass cannon. Uses a basic AoE spell.
   - **Drops:** Charged Crystal Shard (for Mage Core crafting).
 
-## 4. World & Lore (MVP Focus)
+## 3. Core Progression Systems
 
 - **The Crash:** The player's spacecraft experiences a catastrophic failure, crash-landing on an uncharted alien planet. The central, most durable section of the ship becomes wedged into the sole entrance of a natural, amphitheater-like sanctuary. This wreckage, while a barrier, also becomes a forced passage, its damaged but functional doors now controlling access. The ship's interior, particularly the "Synthesis Lab," forms the player's initial base of operations. (For a detailed narrative of the crash, see `docs/lore_design_doc.md`.)
 - **Genus Orbus:** The scientific classification for all orb-like beings.
