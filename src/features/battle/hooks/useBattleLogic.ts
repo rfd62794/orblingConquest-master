@@ -128,15 +128,18 @@ export function useBattleLogic() {
     const currentBattleStateFromStore: FullBattleStore = useBattleStateStore.getState(); // Get fresh state for decisions
     const actor = [...currentBattleStateFromStore.playerParty, ...currentBattleStateFromStore.enemyParty].find(o => o.id === currentActorId);
 
+    // Get persistent Auto-Battle setting from global store
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+
     if (!actor || actor.currentHp <= 0) {
       if (!gameOverRef.current) battleFlowService.advanceTurn();
       // No need to setIsProcessingTurn(false) here, as it should be false if we reached here.
       return; 
     }
     
-    const newActivePlayerOrbling: Orbling | null = actor.isPlayer && !currentBattleStateFromStore.isAutoBattleEnabled ? actor : null;
+    const newActivePlayerOrbling: Orbling | null = actor.isPlayer && !isAutoBattleEnabled ? actor : null;
 
-    if (actor.isPlayer && !currentBattleStateFromStore.isAutoBattleEnabled) { // Manual Player Turn
+    if (actor.isPlayer && !isAutoBattleEnabled) { // Manual Player Turn
       console.log(`[BattleLogic] Main Turn Effect: Manual turn for ${actor.name}. Setting up UI, ensuring lock is released.`);
       // Conditional UI updates
       if (currentBattleStateFromStore.showActionButtons !== true) battleStore.setShowActionButtons(true);
