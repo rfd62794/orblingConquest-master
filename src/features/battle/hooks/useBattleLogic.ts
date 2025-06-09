@@ -23,6 +23,36 @@ export function useBattleLogic() {
   // Destructure all needed state and actions from the store
   const battleStore = useBattleStateStore();
 
+  // --- Atomic reset and initialization for all battle logic state ---
+  const resetAndInitializeBattle = useCallback((): boolean => {
+    // Clear all timeouts and refs atomically
+    if (actionTimeoutRef.current) {
+      clearTimeout(actionTimeoutRef.current);
+      actionTimeoutRef.current = null;
+    }
+    gameOverRef.current = null;
+    // Reset all battle store state
+    if (typeof battleStore.resetBattleState === 'function') {
+      battleStore.resetBattleState();
+    } else {
+      battleStore.setIsProcessingTurn(false);
+      battleStore.setShowActionButtons(false);
+      battleStore.setIsTargeting(false);
+      battleStore.setActivePlayerOrbling(null);
+      battleStore.setSelectedTarget(null);
+      battleStore.setTurnQueue([]);
+      battleStore.setCurrentActorId(null);
+      battleStore.setPlayerParty([]);
+      battleStore.setEnemyParty([]);
+      battleStore.clearBattleLog();
+      battleStore.setRoundCount(1);
+      battleStore.setGameOver(null);
+      battleStore.setBattleOutcome(null);
+    }
+    // Immediately initialize a new battle
+    return initializeBattleWrapper();
+  }, [battleStore, initializeBattleWrapper]);
+
   // --- Add a robust reset function for all battle logic state ---
   const resetBattleLogic = useCallback(() => {
     console.log('[resetBattleLogic] Called');
