@@ -26,19 +26,35 @@ export function useBattleLogic() {
   // --- Add a robust reset function for all battle logic state ---
   const resetBattleLogic = useCallback(() => {
     console.log('[resetBattleLogic] Called');
+    // Clear all timeouts and refs
     if (actionTimeoutRef.current) {
       clearTimeout(actionTimeoutRef.current);
       actionTimeoutRef.current = null;
     }
     gameOverRef.current = null;
+    // Reset all battle store state
     if (typeof battleStore.resetBattleState === 'function') {
       console.log('[resetBattleLogic] Calling battleStore.resetBattleState()');
       battleStore.resetBattleState();
     } else {
       console.warn('[resetBattleLogic] battleStore.resetBattleState not found');
       battleStore.setIsProcessingTurn(false);
+      battleStore.setShowActionButtons(false);
+      battleStore.setIsTargeting(false);
+      battleStore.setActivePlayerOrbling(null);
+      battleStore.setSelectedTarget(null);
+      battleStore.setTurnQueue([]);
+      battleStore.setCurrentActorId(null);
+      battleStore.setPlayerParty([]);
+      battleStore.setEnemyParty([]);
+      battleStore.setBattleLog([]);
+      battleStore.setRoundCount(1);
+      battleStore.setGameOver(null);
+      battleStore.setBattleOutcome(null);
     }
-    // Add more resets as needed (UI flags, refs, etc.)
+    // Reset any additional refs or state here if needed
+    // For example, if you have other refs (add here)
+    // Log state after reset
     console.log('[resetBattleLogic] After reset:', {
       playerParty: battleStore.playerParty,
       enemyParty: battleStore.enemyParty,
