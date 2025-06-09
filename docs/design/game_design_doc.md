@@ -111,12 +111,15 @@ Variety comes from mechanically distinct skills, not complex damage types.
 - **Magical Striker Skills:** Offer Area-of-Effect (AoE) damage and unmatched party-wide utility.
 
 ## 3. Core Progression Systems
+
 ### 3.1 Training & Leveling
-*   **Experience (XP):** Orblings gain XP from battles to Level Up, increasing base stats.
-*   **Role Points (RP):** Orblings gain RP to unlock new skills from their equipped Role Core's skill tree.
-    *   **Distribution:** Both XP and RP are shared equally among all 3 Orblings in the active battle party at the end of combat.
+
+- **Experience (XP):** Orblings gain XP from battles to Level Up, increasing base stats.
+- **Role Points (RP):** Orblings gain RP to unlock new skills from their equipped Role Core's skill tree.
+- **Distribution:** Both XP and RP are shared equally among all 3 Orblings in the active battle party at the end of combat.
 
 ### 3.2 Role Cores, Stats, & Skill Trees
+
 A Role Core is a crafted item that grants access to a linear Skill Tree and modifies stats.
 
 **Stat Modifier Table:**
@@ -153,9 +156,10 @@ The player’s base of operations. Features include:
 - **Exploration:** The world is divided into biomes/zones, each with unique Orblings, resources, and challenges. Exploration is menu-driven for MVP.
 - **Encounters:** Random and scripted encounters occur during exploration, leading to battles, resource finds, or story events.
 
-### 2.6 Enemy Design (MVP)
+### 4.3 Enemy Design (MVP)
 
 Enemy Orblings mirror the roles available to the player, allowing for asset re-use and intuitive crafting loops.
+
 - **Warrior Orbling:**
   - **Behavior:** A high-ATK, slow-moving threat. Uses Power Strike.
   - **Drops:** Chipped Blade Fragment (for Warrior Core crafting).
@@ -169,18 +173,18 @@ Enemy Orblings mirror the roles available to the player, allowing for asset re-u
   - **Behavior:** A high-MATK glass cannon. Uses a basic AoE spell.
   - **Drops:** Charged Crystal Shard (for Mage Core crafting).
 
-## 3. Core Progression Systems
+## 5. Core Progression Systems
 
 <!-- Core progression content remains here -->
 
-## 4. World & Lore (MVP Focus)
+## 6. World & Lore (MVP Focus)
 
 - **The Crash:** The player's spacecraft experiences a catastrophic failure, crash-landing on an uncharted alien planet. The central, most durable section of the ship becomes wedged into the sole entrance of a natural, amphitheater-like sanctuary. This wreckage, while a barrier, also becomes a forced passage, its damaged but functional doors now controlling access. The ship's interior, particularly the "Synthesis Lab," forms the player's initial base of operations. (For a detailed narrative of the crash, see `docs/lore_design_doc.md`.)
 - **Genus Orbus:** The scientific classification for all orb-like beings.
 - **Species Orbling:** The adaptable species the player raises. For the MVP, this is the only species encountered.
 - **The Rumor:** NPCs (potentially the ship's computer) might mention anomalies suggesting other Orbus species ("Magma," "Primal") in distant regions, setting up future content.
 
-## 5. MVP Feature Scope
+## 7. MVP Feature Scope
 
 **Features to INCLUDE:**
 
