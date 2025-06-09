@@ -19,11 +19,25 @@
 - **Extensible Architecture:** Codebase is structured for easy addition of new skills, roles, and features.
 - **Type Safety:** All core logic is strictly typed for reliability and maintainability.
 
+**Terminology Consistency:**
+- The document and codebase consistently use the terms:
+  - **Orbling**: The core creature unit, with stats and roles, matching the `Orbling` type/interface in code.
+  - **Role Core**: An equippable item defining an Orbling's role and skill tree, as described in both design and code.
+  - **Battle Actions**: Actions such as attack, defend, and skill use, implemented via the Zustand store and `ActionExecutionService`.
+  - **Battle Log**: All in-game events are logged using the store’s `addLogMessage` function.
+
 **Planned/Not Yet Implemented:**
 - Breeding and generational progression
 - Advanced skill trees and Role Core crafting
 - Full UI/UX for battle and party management
 - Additional battle mechanics (status effects, buffs/debuffs, etc.)
+
+### Extensibility & Future Work
+- The modular, strictly typed architecture allows:
+  - New skills, roles, and Orbling types to be added with minimal refactoring
+  - Expansion of the battle system (e.g., new action types, advanced AI, multiplayer)
+  - UI/UX enhancements and additional game modes
+- Future work will focus on breeding, deeper progression, and richer battle mechanics.
 
 *   **Title:** Orbling Conquest
 *   **Genre:** Turn-Based Role-Playing Game (RPG)
