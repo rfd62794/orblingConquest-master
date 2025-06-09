@@ -5,6 +5,7 @@ import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useGameData } from "@/contexts/GameDataContext";
 import { useToast } from "@/hooks/use-toast";
 import { useBattleStateStore, type Orbling, type BattleOutcome } from "@/services/BattleStateService";
+import { useSettingsStore } from "@/features/settings/useSettingsStore";
 import { BattleInitializationService } from "@/services/BattleInitializationService";
 import { BattleFlowService } from "@/services/BattleFlowService";
 import { ActionExecutionService } from "@/services/ActionExecutionService";
@@ -23,13 +24,13 @@ export function useBattleLogic() {
   const {
     playerParty, enemyParty, battleLog, turnQueue,
     gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
-    showActionButtons, isAutoBattleEnabled, currentActorId, roundCount,
+    showActionButtons, currentActorId, roundCount,
     isProcessingTurn, // Get from store
   } = battleStore;
 
   const {
     addLogMessage, setBattleOutcome: setStoreBattleOutcome, setActivePlayerOrbling, setSelectedTarget,
-    setIsTargeting, setShowActionButtons, setIsAutoBattleEnabled,
+    setIsTargeting, setShowActionButtons,
     setIsProcessingTurn, // Get from store
   } = battleStore;
 
@@ -89,10 +90,11 @@ export function useBattleLogic() {
     }
     
     // Set activePlayerOrbling only for manual turns, not for auto-battle player turns
-    setActivePlayerOrbling(actor.isPlayer && !currentBattleState.isAutoBattleEnabled ? actor : null);
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    setActivePlayerOrbling(actor.isPlayer && !isAutoBattleEnabled ? actor : null);
 
     if (actor.isPlayer) {
-      if (currentBattleState.isAutoBattleEnabled) {
+      if (isAutoBattleEnabled) {
         setShowActionButtons(false);
         setIsTargeting(false);
         addLogMessage(`Auto-Battle: ${actor.name} choosing action...`);
@@ -120,7 +122,8 @@ export function useBattleLogic() {
 
   const onAttackClick = useCallback(() => {
     const currentActorFromStore = useBattleStateStore.getState().activePlayerOrbling;
-    if (gameOverRef.current || !currentActorFromStore || currentActorFromStore.currentHp <= 0 || useBattleStateStore.getState().isTargeting || useBattleStateStore.getState().isAutoBattleEnabled || isProcessingTurn) return;
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    if (gameOverRef.current || !currentActorFromStore || currentActorFromStore.currentHp <= 0 || useBattleStateStore.getState().isTargeting || isAutoBattleEnabled || isProcessingTurn) return;
     
     setIsProcessingTurn(true); 
     setIsTargeting(true);
@@ -131,10 +134,11 @@ export function useBattleLogic() {
 
   const onTargetSelect = useCallback((target: Orbling) => {
     const currentActorFromStore = useBattleStateStore.getState().activePlayerOrbling;
-    if (gameOverRef.current || !currentActorFromStore || currentActorFromStore.currentHp <= 0 || target.currentHp <= 0 || !useBattleStateStore.getState().isTargeting || useBattleStateStore.getState().isAutoBattleEnabled || isProcessingTurn) {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    if (gameOverRef.current || !currentActorFromStore || currentActorFromStore.currentHp <= 0 || target.currentHp <= 0 || !useBattleStateStore.getState().isTargeting || isAutoBattleEnabled || isProcessingTurn) {
       if (useBattleStateStore.getState().isTargeting) { 
         setIsTargeting(false);
-        if (!useBattleStateStore.getState().isAutoBattleEnabled && currentActorFromStore && currentActorFromStore.currentHp > 0) setShowActionButtons(true);
+        if (!isAutoBattleEnabled && currentActorFromStore && currentActorFromStore.currentHp > 0) setShowActionButtons(true);
       }
       return;
     }
@@ -157,16 +161,18 @@ export function useBattleLogic() {
 
   }, [actionExecutionService, battleFlowService, addLogMessage, setIsTargeting, setShowActionButtons, setIsProcessingTurn, isProcessingTurn]);
   
+  const setIsAutoBattleEnabled = useSettingsStore.getState().setIsAutoBattleEnabled;
   const toggleAutoBattle = useCallback(() => {
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state for checks
     if (currentStoreState.gameOver || currentStoreState.isProcessingTurn) { 
         addLogMessage(`Cannot toggle auto-battle now. ${currentStoreState.gameOver ? 'Game over.' : 'Turn processing.'}`);
         return;
     }
-    const newAutoBattleState = !currentStoreState.isAutoBattleEnabled;
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    const newAutoBattleState = !isAutoBattleEnabled;
     setIsAutoBattleEnabled(newAutoBattleState); 
     addLogMessage(`Auto-Battle ${newAutoBattleState ? 'Enabled' : 'Disabled'}.`);
-  }, [setIsAutoBattleEnabled, addLogMessage]); 
+  }, [addLogMessage]); 
   
   const updateOrblingNameInBattle = useCallback((orblingId: number, newName: string) => {
     gameDataContext.updateOrblingName(orblingId, newName); 
@@ -208,7 +214,7 @@ export function useBattleLogic() {
     battleOutcome,
     showActionButtons,
     roundCount,
-    isAutoBattleEnabled,
+    isAutoBattleEnabled: useSettingsStore((s) => s.isAutoBattleEnabled),
     currentActorId,
     initializeBattle: initializeBattleWrapper,
     onAttackClick, onTargetSelect,
