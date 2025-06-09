@@ -44,7 +44,6 @@ export interface BattleState {
   selectedTarget: Orbling | null;
   isTargeting: boolean;
   showActionButtons: boolean;
-  isAutoBattleEnabled: boolean;
   isProcessingTurn: boolean;
 }
 
@@ -65,7 +64,6 @@ export interface BattleActions {
   setSelectedTarget: (orbling: Orbling | null) => void;
   setIsTargeting: (targeting: boolean) => void;
   setShowActionButtons: (show: boolean) => void;
-  setIsAutoBattleEnabled: (enabled: boolean) => void;
   setIsProcessingTurn: (processing: boolean) => void;
   initializeBattleParties: (playerParty: Orbling[], enemyParty: Orbling[]) => void;
   setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => void;
@@ -90,7 +88,6 @@ const initialBattleState: BattleState = {
   selectedTarget: null,
   isTargeting: false,
   showActionButtons: false,
-  isAutoBattleEnabled: false,
   isProcessingTurn: false,
 };
 
@@ -129,7 +126,6 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
   setSelectedTarget: (orbling) => set({ selectedTarget: orbling }),
   setIsTargeting: (targeting) => set({ isTargeting: targeting }),
   setShowActionButtons: (show) => set({ showActionButtons: show }),
-  setIsAutoBattleEnabled: (enabled) => set({ isAutoBattleEnabled: enabled }),
   setIsProcessingTurn: (processing) => {
     // console.log('[BattleStateService] setIsProcessingTurn called with:', processing);
     set({ isProcessingTurn: processing });
