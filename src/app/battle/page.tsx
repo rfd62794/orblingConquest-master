@@ -35,6 +35,8 @@ export default function BattlePage() {
     // initializeBattle, // Not called directly from BattlePage anymore; ExplorePage initializes
     onAttackClick,
     onTargetSelect,
+    onDefendClick,
+    onPassTurnClick,
     currentActorForDisplay,
     updateOrblingName,
     isProcessingTurn,
