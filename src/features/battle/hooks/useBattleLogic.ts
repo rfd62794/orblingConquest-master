@@ -257,8 +257,8 @@ export function useBattleLogic() {
         battleStore.addLogMessage(`Cannot toggle auto-battle now. ${currentStoreState.gameOver ? 'Game over.' : 'Turn processing.'}`);
         return;
     }
-    const newAutoBattleState = !currentStoreState.isAutoBattleEnabled;
-    battleStore.setIsAutoBattleEnabled(newAutoBattleState); 
+    const newAutoBattleState = !useSettingsStore.getState().isAutoBattleEnabled;
+    useSettingsStore.getState().setIsAutoBattleEnabled(newAutoBattleState);
     battleStore.addLogMessage(`Auto-Battle ${newAutoBattleState ? 'Enabled' : 'Disabled'}.`);
   }, [battleStore]); 
   
