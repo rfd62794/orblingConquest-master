@@ -128,7 +128,7 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
   }),
   resetBattleState: () => {
     // console.log('[BattleStateService] resetBattleState called');
-    set(initialBattleState);
+    set({ ...initialBattleState });
   },
   updateOrblingHpInParty: (targetId: number, damage: number, isTargetPlayer: boolean) => {
     let targetDefeated = false;
