@@ -95,24 +95,8 @@ const initialBattleState: BattleState = {
 console.log('[BattleStateService.ts] File evaluated at:', new Date().toLocaleTimeString());
 
 export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
-// ... store implementation ...
-}));
-
-
-  setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => {
-    set(state => {
-      const partyKey = isPlayer ? 'playerParty' : 'enemyParty';
-      const updatedParty = state[partyKey].map(o =>
-        o.id === orblingId ? { ...o, defending } : o
-      );
-      return {
-        ...state,
-        [partyKey]: updatedParty,
-      };
-    });
-  },
   ...initialBattleState,
-  // Action implementations:
+
   setPlayerParty: (party) => set({ playerParty: party }),
   setEnemyParty: (party) => set({ enemyParty: party }),
   addLogMessage: (message) => {
@@ -171,6 +155,18 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
       return { [partyKey]: updatedParty };
     });
     return targetDefeated;
+  },
+  setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => {
+    set(state => {
+      const partyKey = isPlayer ? 'playerParty' : 'enemyParty';
+      const updatedParty = state[partyKey].map(o =>
+        o.id === orblingId ? { ...o, defending } : o
+      );
+      return {
+        ...state,
+        [partyKey]: updatedParty,
+      };
+    });
   },
 }));
 
