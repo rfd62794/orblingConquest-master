@@ -157,7 +157,7 @@ export class BattleFlowService {
     const { gameOver, playerParty, enemyParty } = this.getBattleState();
     // battleOutcomeService is now guaranteed by constructor
     if (gameOver) { // Check if game is actually over
-      const outcome = this.battleOutcomeService.processBattleConclusion(gameOver, playerParty, enemyParty);
+      const outcome = this.battleOutcomeService.processBattleConclusion(gameOver, playerParty);
       // setBattleOutcome is now called by BattleOutcomeService directly
       // if (outcome) {
       //   this.battleActions.setBattleOutcome(outcome);
