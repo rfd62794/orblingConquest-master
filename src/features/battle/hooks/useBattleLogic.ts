@@ -106,6 +106,7 @@ export function useBattleLogic() {
       console.error('[CONFIRMATION] actionTimeoutRef should be null after reset but is', actionTimeout);
     } else {
       console.log('[CONFIRMATION] actionTimeoutRef is null after reset (expected)');
+    }
   }, [gameOver, battleSessionId]);
 
   // Memoize service instances
