@@ -1,8 +1,5 @@
 
 import { type NextRequest, NextResponse } from 'next/server';
-import React from 'react';
-import ReactDOMServer from 'react-dom/server';
-import { BaseOrblingSvg } from '@/components/orbling/BaseOrblingSvg';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -17,9 +14,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Ensure BaseOrblingSvg does not have 'use client'
-    const svgElement = React.createElement(BaseOrblingSvg, { width, height });
-    const svgString = ReactDOMServer.renderToStaticMarkup(svgElement);
+    // Directly return SVG string instead of using React/ReactDOMServer
+    const svgString = `<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  <title>Base Orbling</title>
+  <desc>A pink circular creature with a single large eye and a small smile.</desc>
+  <circle cx="32" cy="32" r="28" fill="#FFC1CC" stroke="#E7ADC0" stroke-width="3" />
+  <ellipse cx="32" cy="28" rx="12" ry="18" fill="white" />
+  <circle cx="29" cy="31" r="8" fill="black" />
+  <path d="M26 48 Q32 52 38 48" stroke="black" stroke-width="2.5" fill="none" stroke-linecap="round" />
+</svg>`;
     return new NextResponse(svgString, {
       status: 200,
       headers: { 'Content-Type': 'image/svg+xml' },
