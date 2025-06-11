@@ -45,22 +45,20 @@ export function useBattleLogic() {
   const gameOverRef = useRef(gameOver);
   const loggedTurnStartKeyRef = useRef<string | null>(null);
 
-  const playerActionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const enemyActionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const autoBattleActionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // --- Use Zustand store-driven timeout and game over state ---
+  const actionTimeout = battleStore.actionTimeout;
+  const setActionTimeout = battleStore.setActionTimeout;
+  const clearActionTimeout = battleStore.clearActionTimeout;
+  const gameOverRef = battleStore.gameOverRef;
+  const setGameOverRef = battleStore.setGameOverRef;
 
   const clearAllActionTimeouts = useCallback(() => {
-    if (playerActionTimeoutRef.current) clearTimeout(playerActionTimeoutRef.current);
-    if (enemyActionTimeoutRef.current) clearTimeout(enemyActionTimeoutRef.current);
-    if (autoBattleActionTimeoutRef.current) clearTimeout(autoBattleActionTimeoutRef.current);
-    playerActionTimeoutRef.current = null;
-    enemyActionTimeoutRef.current = null;
-    autoBattleActionTimeoutRef.current = null;
-  }, []);
+    clearActionTimeout();
+  }, [clearActionTimeout]);
 
   useEffect(() => {
-    gameOverRef.current = gameOver;
-  }, [gameOver]);
+    setGameOverRef(gameOver);
+  }, [gameOver, setGameOverRef]);
 
   useEffect(() => {
     isAutoBattleEnabledRef.current = isAutoBattleEnabled;
