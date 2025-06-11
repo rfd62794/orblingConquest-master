@@ -321,7 +321,10 @@ export function useBattleLogic() {
     if (gameOverRef && initialBattleSetupDoneRef.current && !battleStore.battleOutcome) {
       // Create a BattleOutcomeService instance and process the battle conclusion
       const battleOutcomeService = new BattleOutcomeService(gameDataContext, toast, battleStore);
-      battleOutcomeService.processBattleConclusion(battleStore.gameOver, battleStore.playerParty);
+      // Only process if gameOver is not null
+      if (battleStore.gameOver) {
+        battleOutcomeService.processBattleConclusion(battleStore.gameOver, battleStore.playerParty);
+      }
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
       clearAllActionTimeouts();
     }
