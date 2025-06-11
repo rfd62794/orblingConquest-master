@@ -342,16 +342,7 @@ export function useBattleLogic() {
     // Set targeting mode in the battle state
     setIsTargeting(true);
     setShowActionButtons(false);
-    setIsTargeting(false);
-    setSelectedTarget(null);
-    
-    // Start processing if we have a valid player actor and not already processing
-    if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
-      if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
-        isProcessingTurnRef.current = true;
-        initiateAutoBattleAction(currentActiveOrbling);
-      }
-    }
+    addLogMessage(`${storeState.activePlayerOrbling.name}, select a target to attack.`);
   } else { // Auto-battle was just disabled
     addLogMessage(`Auto-Battle Disabled.`);
     setShowActionButtons(true);
