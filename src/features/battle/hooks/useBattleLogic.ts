@@ -16,6 +16,10 @@ import { AUTO_BATTLE_ACTION_DELAY, ENEMY_ACTION_DELAY, PLAYER_ACTION_DELAY } fro
 export type { Orbling, BattleOutcome };
 
 export function useBattleLogic() {
+  // --- Diagnostic: Log session transitions ---
+  useEffect(() => {
+    console.log(`[useBattleLogic] New session: battleSessionId=${battleSessionId} at ${new Date().toLocaleTimeString()}`);
+  }, [battleSessionId]);
   // Session ID for robust multi-battle support
   const [battleSessionId, setBattleSessionId] = useState(0);
   const gameDataContext = useGameData();
@@ -109,7 +113,7 @@ export function useBattleLogic() {
   // Update gameOverRef whenever gameOver state changes
   useEffect(() => {
     setGameOverRef(gameOver);
-  }, [gameOver]);
+  }, [gameOver, battleSessionId]);
 
   // Memoize service instances
   // Pass the full battleStore instance for actions, and getState for direct state reads if needed by services
@@ -123,7 +127,7 @@ export function useBattleLogic() {
     return () => {
       if (actionTimeout) clearTimeout(actionTimeout);
     };
-  }, []);
+  }, [actionTimeout, battleSessionId]);
 
   const initializeBattleWrapper = useCallback((): boolean => {
     console.log("[useBattleLogic] initializeBattleWrapper called.");
@@ -173,7 +177,7 @@ export function useBattleLogic() {
       console.warn('[initializeBattleWrapper] BattleInitializationService.initializeBattle failed', initialPartiesResult);
       return false;
     }
-  }, [gameData, toast, battleFlowService, battleStore]); // battleStore added as it's used for actions
+  }, [gameData, toast, battleFlowService, battleStore, battleSessionId, actionTimeout, gameOverRef]);
 
   // --- Atomic reset and initialization for all battle logic state ---
   const resetAndInitializeBattle = useCallback((): boolean => {
@@ -320,7 +324,7 @@ export function useBattleLogic() {
         console.log("[BattleLogic] Main Turn Effect: Released lock (AI/Auto-battle turn completed).");
       }, actor.isPlayer ? AUTO_BATTLE_ACTION_DELAY : ENEMY_ACTION_DELAY);
     }
-  }, [currentActorId, gameOver, isAutoBattleEnabled, battleSessionId]); // Added battleSessionId to deps
+  }, [currentActorId, isProcessingTurn, useBattleStateStore.getState().gameOver, playerParty, enemyParty, turnQueue, roundCount, showActionButtons, useSettingsStore.getState().isAutoBattleEnabled, battleSessionId, actionTimeout, useBattleStateStore.getState().gameOver]);
 
   const onDefendClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
