@@ -168,19 +168,8 @@ export function useBattleLogic() {
   }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, gameOverRef]);
 
   const toggleAutoBattle = useCallback(() => {
-    const newAutoBattleState = !isAutoBattleEnabled.current;
-    battleStore.setIsAutoBattleEnabled(newAutoBattleState); // Update store state
-    isAutoBattleEnabled.current = newAutoBattleState; // Sync ref
-
-    addLogMessage(`Auto-Battle ${newAutoBattleState ? 'Enabled' : 'Disabled'}.`);
-
-    const storeState = useBattleStateStore.getState();
-    const actor = storeState.activePlayerOrbling;
-
-    if (newAutoBattleState) {
-      battleStore.setShowActionButtons(false);
-      battleStore.setIsTargeting(false);
-      battleStore.setSelectedTarget(null);
+    setIsAutoBattleEnabled(!isAutoBattleEnabled);
+    if (!isAutoBattleEnabled) {
       if (actor?.isPlayer && actor.currentHp > 0 && !gameOverRef) {
         if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
           isProcessingTurnRef.current = true;
