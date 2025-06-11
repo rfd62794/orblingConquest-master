@@ -40,12 +40,14 @@ export function useBattleLogic() {
   } = battleStore;
 
   const currentActorForDisplayRef = useRef<Orbling | null>(null);
-  const isProcessingTurnRef = useRef(false);
-  const isHandlingActionDelayRef = useRef(false);
-  const isAutoProcessingCurrentActorRef = useRef(false);
-  const initialBattleSetupDoneRef = useRef(false);
+  const isProcessingTurnRef = useRef<boolean>(false);
+  const isHandlingActionDelayRef = useRef<boolean>(false);
+  const isAutoProcessingCurrentActorRef = useRef<boolean>(false);
+  const initialBattleSetupDoneRef = useRef<boolean>(false);
   const initialPlayerPartyIdsRef = useRef<number[]>([]);
   const loggedTurnStartKeyRef = useRef<string | null>(null);
+  const gameOverRef = useRef<"player_win" | "enemy_win" | null>(null);
+  const actionTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
 
   // --- Use Zustand store-driven timeout and game over state ---
   const actionTimeout = battleStore.actionTimeout;
