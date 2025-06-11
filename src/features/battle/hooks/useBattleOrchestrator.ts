@@ -211,7 +211,7 @@ export function useBattleLogic() {
     isAutoProcessingCurrentActorRef.current = false;
     initialBattleSetupDoneRef.current = false;
     loggedTurnStartKeyRef.current = null;
-    battleStore.setIsAutoBattleEnabled(false);
+    setIsAutoBattleEnabled(false); // Use settings store setter
     
     const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext);
 
@@ -300,7 +300,7 @@ export function useBattleLogic() {
 
     if (namesActuallyChanged) {
       battleStore.setPlayerParty(updatedPlayerPartyData);
-      battleStore.setTurnQueue(prevQ => prevQ.map(qo => {
+      battleStore.setTurnQueue((prevQ: Orbling[]) => prevQ.map(qo => {
         if (qo.isPlayer) {
           const updatedPlayer = updatedPlayerPartyData.find(p => p.id === qo.id);
           return updatedPlayer || qo;
@@ -380,26 +380,7 @@ export function useBattleLogic() {
   }, [advanceTurn, addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, isAutoBattleEnabled]);
 
 
-const initializeBattleWrapper = useCallback((): boolean => {
-  clearAllActionTimeouts();
-  isProcessingTurnRef.current = false;
-  isHandlingActionDelayRef.current = false;
-  isAutoProcessingCurrentActorRef.current = false;
-  initialBattleSetupDoneRef.current = false;
-  loggedTurnStartKeyRef.current = null;
-  battleStore.setIsAutoBattleEnabled(false);
-  
-  const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext);
 
-  if (initialPartiesResult.success && initialPartiesResult.playerParty && initialPartiesResult.enemyParty) {
-    battleStore.initializeBattleParties(initialPartiesResult.playerParty, initialPartiesResult.enemyParty);
-    initialBattleSetupDoneRef.current = true;
-    return true;
-  } else {
-    if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-    return false;
-  }
-}, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, checkGameOver]);
 
 useEffect(() => { // mainTurnProcessingEffect
   if (gameOverRef) {
