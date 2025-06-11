@@ -315,11 +315,13 @@ export function useBattleLogic() {
 
   useEffect(() => { // Handle battle outcome logic
     if (gameOverRef && initialBattleSetupDoneRef.current && !battleStore.battleOutcome) {
-      BattleRewardService.handleBattleCompletion(battleStore.gameOver); // Call the new service function
+      // Create a BattleOutcomeService instance and process the battle conclusion
+      const battleOutcomeService = new BattleOutcomeService(gameDataContext, toast, battleStore);
+      battleOutcomeService.processBattleConclusion(battleStore.gameOver, battleStore.playerParty);
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
       clearAllActionTimeouts();
     }
-  }, [gameOver, battleStore.battleOutcome, lifecycleContext, gameDataContext, clearAllActionTimeouts]);
+  }, [gameOver, battleStore.battleOutcome, lifecycleContext, gameDataContext, clearAllActionTimeouts, toast, battleStore]);
 
   const onAttackClick = useCallback(() => {
     const storeState = useBattleStateStore.getState();
