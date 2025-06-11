@@ -1,19 +1,20 @@
 
 "use client";
 
-import { useEffect, useCallback, useMemo, useRef } from "react";
+import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
-import { useBattleStateStore, type Orbling, type BattleOutcome } from "@/features/battle/services/BattleStateService";
+import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
 import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
 import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
 import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
 import { AIControllerService } from "@/features/battle/services/AIControllerService";
-import { BattleRewardService } from "@/features/battle/services/BattleRewardService";
+import { BattleOutcomeService } from "@/features/battle/services/BattleOutcomeService";
 import { advanceToNextActorLogic } from "./turnManager";
 import { performPlayerAttackLogic, performEnemyActionLogic } from "./actionExecutor";
 import { initializeBattleLogic, checkAndHandleGameOverLogic, handleBattleOutcomeLogic, type InitializeBattleResult } from "./battleLifecycle";
 import { AUTO_BATTLE_ACTION_DELAY } from "@/features/battle/data/battleConstants";
+import { useSettingsStore } from "@/features/settings/useSettingsStore";
 
 export type { Orbling, BattleOutcome };
 
