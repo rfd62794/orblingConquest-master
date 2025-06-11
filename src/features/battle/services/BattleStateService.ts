@@ -32,6 +32,10 @@ export interface BattleOutcome {
 
 // --- Zustand Store Definition ---
 export interface BattleState {
+  // --- Extended for robust multi-battle support ---
+  actionTimeout: NodeJS.Timeout | null;
+  gameOverRef: "player_win" | "enemy_win" | null;
+
   playerParty: Orbling[];
   enemyParty: Orbling[];
   battleLog: string[];
@@ -49,6 +53,10 @@ export interface BattleState {
 }
 
 export interface BattleActions {
+  setActionTimeout: (timeout: NodeJS.Timeout | null) => void;
+  clearActionTimeout: () => void;
+  setGameOverRef: (ref: "player_win" | "enemy_win" | null) => void;
+
   setPlayerParty: (party: Orbling[]) => void;
   setEnemyParty: (party: Orbling[]) => void;
   addLogMessage: (message: string) => void;
@@ -76,6 +84,8 @@ export interface FullBattleStore extends BattleState, BattleActions {
 }
 
 const initialBattleState: BattleState = {
+  actionTimeout: null,
+  gameOverRef: null,
   playerParty: [],
   enemyParty: [],
   battleLog: ["Battle initializing..."],
@@ -95,6 +105,14 @@ const initialBattleState: BattleState = {
 console.log('[BattleStateService.ts] File evaluated at:', new Date().toLocaleTimeString());
 
 export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
+  // --- Extended actions for robust multi-battle support ---
+  setActionTimeout: (timeout) => set({ actionTimeout: timeout }),
+  clearActionTimeout: () => {
+    const current = get().actionTimeout;
+    if (current) clearTimeout(current);
+    set({ actionTimeout: null });
+  },
+  setGameOverRef: (ref) => set({ gameOverRef: ref }),
   ...initialBattleState,
 
   setPlayerParty: (party) => set({ playerParty: party }),
