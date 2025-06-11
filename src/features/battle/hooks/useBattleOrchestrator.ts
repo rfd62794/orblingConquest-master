@@ -53,10 +53,13 @@ export function useBattleLogic() {
   const actionTimeout = battleStore.actionTimeout;
   const setActionTimeout = battleStore.setActionTimeout;
   const clearActionTimeout = battleStore.clearActionTimeout;
-  // Migrated: gameOverRef is now managed by Zustand store
-  // const gameOverRef = useRef(gameOver);
+
+  // Sync gameOver with ref for effect dependencies
+  useEffect(() => {
+    gameOverRef.current = battleStore.gameOver;
+  }, [battleStore.gameOver]);
+
   const gameOver = battleStore.gameOver;
-  const gameOverRef = battleStore.gameOverRef;
   const setGameOverRef = battleStore.setGameOverRef;
 
   const clearAllActionTimeouts = useCallback(() => {
