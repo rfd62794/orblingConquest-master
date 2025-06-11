@@ -80,14 +80,7 @@ export function useBattleLogic() {
       console.log('[CONFIRMATION] actionTimeoutRef is null after reset (expected)');
     }
     // Add more confirmation logs as needed
-  
-      enemyParty: battleStore.enemyParty,
-      turnQueue: battleStore.turnQueue,
-      currentActorId: battleStore.currentActorId,
-      isProcessingTurn: battleStore.isProcessingTurn,
-      gameOver: battleStore.gameOver,
-    });
-  }, [battleStore]);
+  }, [battleStore, actionTimeoutRef]);
   const {
     playerParty, enemyParty, battleLog, turnQueue,
     gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
