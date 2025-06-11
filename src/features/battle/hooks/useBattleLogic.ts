@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useCallback, useMemo, useRef } from "react";
+import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
@@ -16,6 +16,8 @@ import { AUTO_BATTLE_ACTION_DELAY, ENEMY_ACTION_DELAY, PLAYER_ACTION_DELAY } fro
 export type { Orbling, BattleOutcome };
 
 export function useBattleLogic() {
+  // Session ID for robust multi-battle support
+  const [battleSessionId, setBattleSessionId] = useState(0);
   const gameDataContext = useGameData();
   const { isGameLoaded, gameData } = gameDataContext; // Added gameData
   const { toast } = useToast();
@@ -40,6 +42,8 @@ export function useBattleLogic() {
 
   // --- Add a robust reset function for all battle logic state ---
   const resetBattleLogic = useCallback(() => {
+    setBattleSessionId((id: number) => id + 1); // Force all effects/services to re-init
+
     console.log('[resetBattleLogic] Called');
     // --- Confirmation Step 1: Clear all timeouts and refs ---
     if (actionTimeoutRef.current) {
@@ -103,10 +107,10 @@ export function useBattleLogic() {
 
   // Memoize service instances
   // Pass the full battleStore instance for actions, and getState for direct state reads if needed by services
-  const battleOutcomeService = useMemo(() => new BattleOutcomeService(gameDataContext, toast, battleStore), [gameDataContext, toast, battleStore]);
-  const battleFlowService = useMemo(() => new BattleFlowService(useBattleStateStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService]);
-  const actionExecutionService = useMemo(() => new ActionExecutionService(useBattleStateStore.getState, battleStore), [battleStore]);
-  const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore]);
+  const battleOutcomeService = useMemo(() => new BattleOutcomeService(gameDataContext, toast, battleStore), [gameDataContext, toast, battleStore, battleSessionId]);
+  const battleFlowService = useMemo(() => new BattleFlowService(useBattleStateStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService, battleSessionId]);
+  const actionExecutionService = useMemo(() => new ActionExecutionService(useBattleStateStore.getState, battleStore), [battleStore, battleSessionId]);
+  const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -164,6 +168,8 @@ export function useBattleLogic() {
 
   // --- Atomic reset and initialization for all battle logic state ---
   const resetAndInitializeBattle = useCallback((): boolean => {
+    setBattleSessionId((id: number) => id + 1); // Force all effects/services to re-init
+
     // Clear all timeouts and refs atomically
     if (actionTimeoutRef.current) {
       clearTimeout(actionTimeoutRef.current);
@@ -305,7 +311,7 @@ export function useBattleLogic() {
         console.log("[BattleLogic] Main Turn Effect: Released lock (AI/Auto-battle turn completed).");
       }, actor.isPlayer ? AUTO_BATTLE_ACTION_DELAY : ENEMY_ACTION_DELAY);
     }
-  }, [currentActorId, gameOver, isAutoBattleEnabled]); // Removed battleFlowService, aiControllerService from deps
+  }, [currentActorId, gameOver, isAutoBattleEnabled, battleSessionId]); // Added battleSessionId to deps
 
   const onDefendClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
