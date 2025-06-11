@@ -86,10 +86,15 @@ export function useBattleLogic() {
   const actionExecutorContext = useMemo(() => ({
     getState: useBattleStateStore.getState,
     actions: { addLogMessage, updateOrblingHpInParty, setIsTargeting, setShowActionButtons, setSelectedTarget },
-    playerActionTimeoutRef, enemyActionTimeoutRef, isHandlingActionDelayRef,
+    // playerActionTimeoutRef, enemyActionTimeoutRef, isHandlingActionDelayRef, // migrated to store
+    isHandlingActionDelayRef,
     advanceTurnFunc: () => advanceToNextActorLogic(turnManagerContext),
     checkGameOverFunc: () => checkAndHandleGameOverLogic(lifecycleContext, gameDataContext),
-  }), [addLogMessage, updateOrblingHpInParty, setIsTargeting, setShowActionButtons, setSelectedTarget, turnManagerContext, lifecycleContext, gameDataContext]);
+    actionTimeout,
+    setActionTimeout,
+    clearActionTimeout,
+    gameOverRef,
+  }), [addLogMessage, updateOrblingHpInParty, setIsTargeting, setShowActionButtons, setSelectedTarget, turnManagerContext, lifecycleContext, gameDataContext, actionTimeout, setActionTimeout, clearActionTimeout, gameOverRef]);
 
   const checkGameOver = useCallback(() => {
     return checkAndHandleGameOverLogic(lifecycleContext, gameDataContext);
@@ -132,13 +137,14 @@ export function useBattleLogic() {
     clearAllActionTimeouts();
     isAutoProcessingCurrentActorRef.current = true;
 
-    autoBattleActionTimeoutRef.current = setTimeout(() => {
+    // Set actionTimeout in store
+    const timeoutId = setTimeout(() => {
       isAutoProcessingCurrentActorRef.current = false;
       const latestActorState = useBattleStateStore.getState();
       const currentActorForAction = getOrblingWithLatestStatsUtil(actor, latestActorState.playerParty, latestActorState.enemyParty);
       const currentTargetForAction = getOrblingWithLatestStatsUtil(randomEnemyTarget, latestActorState.playerParty, latestActorState.enemyParty);
 
-      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabledRef.current && !gameOverRef.current) {
+      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabledRef.current && !gameOverRef) {
         performAttack(currentActorForAction, currentTargetForAction);
       } else {
         addLogMessage(`Auto-battle for ${actor.name} aborted.`);
@@ -148,8 +154,10 @@ export function useBattleLogic() {
           advanceTurn();
         }
       }
+      clearActionTimeout();
     }, AUTO_BATTLE_ACTION_DELAY);
-  }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts]);
+    setActionTimeout(timeoutId);
+  }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, getOrblingWithLatestStatsUtil, gameOverRef]);
 
   const toggleAutoBattle = useCallback(() => {
     const newAutoBattleState = !isAutoBattleEnabledRef.current;
