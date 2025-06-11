@@ -266,11 +266,14 @@ export function useBattleLogic() {
         battleStore.setIsProcessingTurn(true);
       }
       battleStore.addLogMessage(`Auto-Battle: ${actor.name} choosing action...`);
-      actionTimeout = setTimeout(() => {
+      // Use Zustand store-driven timeout
+      const timeoutId = setTimeout(() => {
         aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
         if (!gameOverRef) battleFlowService.advanceTurn();
         battleStore.setIsProcessingTurn(false);
+        clearActionTimeout();
       }, AUTO_BATTLE_ACTION_DELAY);
+      setActionTimeout(timeoutId);
       return; // Prevent further processing in this effect run
     }
     // --- END FIX ---
