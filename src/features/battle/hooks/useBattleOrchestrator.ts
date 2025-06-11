@@ -24,14 +24,18 @@ export function useBattleLogic() {
   const { playerOrblings: contextPlayerOrblings } = gameData;
   const { toast } = useToast();
 
+  // Use settings store for auto-battle functionality
+  const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
+  const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
+
   const battleStore = useBattleStateStore();
   const {
     playerParty, enemyParty, battleLog, turnQueue, currentTurnIndex, roundCount,
     gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
-    showActionButtons, isAutoBattleEnabled,
+    showActionButtons,
     addLogMessage, setTurnQueue, setCurrentTurnIndex, setRoundCount,
     setGameOver, setBattleOutcome, setActivePlayerOrbling, setSelectedTarget,
-    setIsTargeting, setShowActionButtons, setIsAutoBattleEnabled,
+    setIsTargeting, setShowActionButtons,
     updateOrblingHpInParty, setPlayerParty, setEnemyParty, clearBattleLog, initializeBattleParties, resetBattleState,
   } = battleStore;
 
