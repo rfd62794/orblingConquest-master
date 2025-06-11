@@ -343,17 +343,41 @@ export function useBattleLogic() {
     setIsTargeting(true);
     setShowActionButtons(false);
     addLogMessage(`${storeState.activePlayerOrbling.name}, select a target to attack.`);
-  } else { // Auto-battle was just disabled
-    addLogMessage(`Auto-Battle Disabled.`);
-    setShowActionButtons(true);
-    
-    // Clear any pending actions
-    if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
-      clearAllActionTimeouts();
-      isProcessingTurnRef.current = false;
+  }, [addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, isHandlingActionDelayRef, isAutoProcessingCurrentActorRef, isAutoBattleEnabled]);
+  
+  const onTargetSelect = useCallback((target: Orbling) => {
+    const storeState = useBattleStateStore.getState();
+    if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !storeState.isTargeting || isAutoBattleEnabled) {
+      if (storeState.isTargeting && !isAutoBattleEnabled) {
+        if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+        setShowActionButtons(true);
+        setIsTargeting(false);
+      }
+      return;
     }
-  }
-}, [addLogMessage, battleStore, initiateAutoBattleAction, clearAllActionTimeouts]);
+    
+    if (target.isPlayer === storeState.activePlayerOrbling.isPlayer) {
+      addLogMessage("Cannot target your own team members for an attack!");
+      if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+      setIsTargeting(false);
+      setShowActionButtons(true);
+      return;
+    }
+    
+    // Create an ActionExecutionService instance and execute the attack
+    const actionExecutionService = new ActionExecutionService(
+      () => useBattleStateStore.getState(),
+      useBattleStateStore.getState()
+    );
+    actionExecutionService.performAttackLogic(storeState.activePlayerOrbling, target);
+    
+    // Reset targeting state
+    setIsTargeting(false);
+    setShowActionButtons(false);
+    
+    // Process turn completion after the attack
+    advanceTurn();
+  }, [advanceTurn, addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, isAutoBattleEnabled]);
 
 
 const initializeBattleWrapper = useCallback((): boolean => {
