@@ -52,14 +52,14 @@ export function useBattleLogic() {
 
     console.log('[resetBattleLogic] Called');
     // --- Confirmation Step 1: Clear all timeouts and refs ---
-    if (actionTimeoutRef.current) {
-      clearTimeout(actionTimeoutRef.current);
-      actionTimeoutRef.current = null;
+    if (actionTimeout) {
+      clearTimeout(actionTimeout);
+      clearActionTimeout();
       console.log('[resetBattleLogic] Cleared actionTimeoutRef');
     } else {
       console.log('[resetBattleLogic] No actionTimeoutRef to clear');
     }
-    gameOverRef.current = null;
+    setGameOverRef(null);
     // --- Confirmation Step 2: Reset all battle store state ---
     if (typeof battleStore.resetBattleState === 'function') {
       console.log('[resetBattleLogic] Calling battleStore.resetBattleState()');
@@ -98,17 +98,17 @@ export function useBattleLogic() {
     } else {
       console.log('[CONFIRMATION] isProcessingTurn is false after reset (expected)');
     }
-    if (actionTimeoutRef.current !== null) {
-      console.error('[CONFIRMATION] actionTimeoutRef should be null after reset but is', actionTimeoutRef.current);
+    if (actionTimeout !== null) {
+      console.error('[CONFIRMATION] actionTimeoutRef should be null after reset but is', actionTimeout);
     } else {
       console.log('[CONFIRMATION] actionTimeoutRef is null after reset (expected)');
     }
     // Add more confirmation logs as needed
-  }, [battleStore, actionTimeoutRef]);
+  }, [battleStore]);
 
   // Update gameOverRef whenever gameOver state changes
   useEffect(() => {
-    gameOverRef.current = gameOver;
+    setGameOverRef(gameOver);
   }, [gameOver]);
 
   // Memoize service instances
@@ -121,7 +121,7 @@ export function useBattleLogic() {
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
-      if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+      if (actionTimeout) clearTimeout(actionTimeout);
     };
   }, []);
 
@@ -133,13 +133,16 @@ export function useBattleLogic() {
     const freshGetState = useBattleStateStore.getState();
     console.log("[useBattleLogic] typeof useBattleStateStore.getState().setIsProcessingTurn from fresh getState():", typeof freshGetState.setIsProcessingTurn);
 
-    if (actionTimeoutRef.current) clearTimeout(actionTimeoutRef.current);
+    if (actionTimeout) {
+      clearTimeout(actionTimeout);
+      clearActionTimeout();
+    }
     
     // Call action directly on the store instance
     console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via fresh getState()");
     useBattleStateStore.getState().setIsProcessingTurn(false);
 
-    gameOverRef.current = null; // Reset gameOverRef as a new battle starts
+    setGameOverRef(null); // Reset gameOverRef as a new battle starts
 
     const initialPartiesResult = BattleInitializationService.initializeBattle(gameData, toast);
 
@@ -151,7 +154,7 @@ export function useBattleLogic() {
       // --- FORCE UNLOCK for new battle ---
       useBattleStateStore.getState().setIsProcessingTurn(false);
       if (!battleStarted) {
-        gameOverRef.current = useBattleStateStore.getState().gameOver; // Reflect immediate game over
+        setGameOverRef(useBattleStateStore.getState().gameOver); // Reflect immediate game over
         console.warn('[initializeBattleWrapper] battleFlowService.startBattle returned false');
         return false;
       }
@@ -177,11 +180,11 @@ export function useBattleLogic() {
     setBattleSessionId((id: number) => id + 1); // Force all effects/services to re-init
 
     // Clear all timeouts and refs atomically
-    if (actionTimeoutRef.current) {
-      clearTimeout(actionTimeoutRef.current);
-      actionTimeoutRef.current = null;
+    if (actionTimeout) {
+      clearTimeout(actionTimeout);
+      clearActionTimeout();
     }
-    gameOverRef.current = null;
+    setGameOverRef(null);
     // Reset all battle store state
     if (typeof battleStore.resetBattleState === 'function') {
       battleStore.resetBattleState();
@@ -206,14 +209,14 @@ export function useBattleLogic() {
 
   // Main Turn Processing Logic
   useEffect(() => {
-    console.log(`[BattleLogic] Main Turn Effect START: actorId=${currentActorId}, current IsProcessing=${isProcessingTurn}, gameOver=${gameOverRef.current}`);
+    console.log(`[BattleLogic] Main Turn Effect START: actorId=${currentActorId}, current IsProcessing=${isProcessingTurn}, gameOver=${gameOverRef}`);
 
-    if (actionTimeoutRef.current) {
-      clearTimeout(actionTimeoutRef.current);
-      actionTimeoutRef.current = null;
+    if (actionTimeout) {
+      clearTimeout(actionTimeout);
+      clearActionTimeout();
     }
 
-    if (gameOverRef.current) {
+    if (gameOverRef) {
       if (isProcessingTurn) { // Use reactive isProcessingTurn
         battleStore.setIsProcessingTurn(false);
       }
@@ -226,7 +229,7 @@ export function useBattleLogic() {
         }
         // If no actor but game not over, advance turn or check game over again.
         // This path should ideally be handled by advanceTurn finding no valid next actor.
-        if (!gameOverRef.current) battleFlowService.checkGameOverConditions();
+        if (!gameOverRef) battleFlowService.checkGameOverConditions();
         return;
     }
     
@@ -244,7 +247,7 @@ export function useBattleLogic() {
     // const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
 
     if (!actor || actor.currentHp <= 0) {
-      if (!gameOverRef.current) battleFlowService.advanceTurn();
+      if (!gameOverRef) battleFlowService.advanceTurn();
       // No need to setIsProcessingTurn(false) here, as it should be false if we reached here.
       return; 
     }
@@ -259,9 +262,9 @@ export function useBattleLogic() {
         battleStore.setIsProcessingTurn(true);
       }
       battleStore.addLogMessage(`Auto-Battle: ${actor.name} choosing action...`);
-      actionTimeoutRef.current = setTimeout(() => {
+      actionTimeout = setTimeout(() => {
         aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
-        if (!gameOverRef.current) battleFlowService.advanceTurn();
+        if (!gameOverRef) battleFlowService.advanceTurn();
         battleStore.setIsProcessingTurn(false);
       }, AUTO_BATTLE_ACTION_DELAY);
       return; // Prevent further processing in this effect run
@@ -300,18 +303,18 @@ export function useBattleLogic() {
 
       battleStore.addLogMessage(`${actor.name} is preparing their move...`);
       
-      actionTimeoutRef.current = setTimeout(() => {
+      actionTimeout = setTimeout(() => {
         console.log(`[BattleLogic] Timeout: AI/Auto-battle action for ${actor.name}`);
         const latestStateForAI = useBattleStateStore.getState(); // Fetch fresh state for AI action
         // Ensure actor still exists and is valid before processing AI turn
         const currentActorForAI = [...latestStateForAI.playerParty, ...latestStateForAI.enemyParty].find(o => o.id === actor.id);
 
-        if (currentActorForAI && currentActorForAI.currentHp > 0 && !gameOverRef.current) {
+        if (currentActorForAI && currentActorForAI.currentHp > 0 && !gameOverRef) {
           aiControllerService.processAITurn(currentActorForAI, latestStateForAI.playerParty, latestStateForAI.enemyParty);
-          if (!gameOverRef.current) battleFlowService.advanceTurn();
+          if (!gameOverRef) battleFlowService.advanceTurn();
         } else {
           console.log(`[BattleLogic] Timeout: Action for ${actor.name} aborted (actor defeated or game over).`);
-           if (!gameOverRef.current) battleFlowService.advanceTurn(); // Still advance if game not over
+           if (!gameOverRef) battleFlowService.advanceTurn(); // Still advance if game not over
         }
         battleStore.setIsProcessingTurn(false); 
         console.log("[BattleLogic] Main Turn Effect: Released lock (AI/Auto-battle turn completed).");
@@ -374,9 +377,9 @@ export function useBattleLogic() {
     if (currentStoreState.showActionButtons) battleStore.setShowActionButtons(false);
     battleStore.setIsTargeting(false);
     
-    actionTimeoutRef.current = setTimeout(() => {
+    actionTimeout = setTimeout(() => {
       actionExecutionService.performAttackLogic(currentActivePlayerOrbling, target); // Services use their own getState/actions
-      if (!gameOverRef.current) battleFlowService.advanceTurn();
+      if (!gameOverRef) battleFlowService.advanceTurn();
       battleStore.setIsProcessingTurn(false); 
     }, PLAYER_ACTION_DELAY);
 
