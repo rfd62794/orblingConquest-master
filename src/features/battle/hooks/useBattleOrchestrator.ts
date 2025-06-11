@@ -5,7 +5,7 @@ import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome } from "@/services/BattleStateService";
-import { getOrblingWithLatestStatsUtil } from "./battleUtils";
+// import { getOrblingWithLatestStatsUtil } from "./battleUtils"; // Removed: module does not exist
 import { BattleInitializationService } from "@/services/BattleInitializationService"; // Import BattleInitializationService
 import { BattleFlowService } from "@/services/BattleFlowService"; // Import BattleFlowService
 import { ActionExecutionService } from "@/services/ActionExecutionService"; // Import ActionExecutionService
@@ -64,7 +64,7 @@ export function useBattleLogic() {
 
   useEffect(() => {
     console.log('Effect: isAutoBattleEnabled');
-    isAutoBattleEnabledRef.current = isAutoBattleEnabled;
+    isAutoBattleEnabled.current = isAutoBattleEnabled;
   }, [isAutoBattleEnabled]);
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function useBattleLogic() {
   }, [actionExecutorContext]);
 
   const initiateAutoBattleAction = useCallback((actor: Orbling) => {
-    if (gameOver || actor.currentHp <= 0 || !actor.isPlayer || !isAutoBattleEnabledRef.current) {
+    if (gameOver || actor.currentHp <= 0 || !actor.isPlayer || !isAutoBattleEnabled.current) {
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
       if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
@@ -146,7 +146,7 @@ export function useBattleLogic() {
       const currentActorForAction = getOrblingWithLatestStatsUtil(actor, latestActorState.playerParty, latestActorState.enemyParty);
       const currentTargetForAction = getOrblingWithLatestStatsUtil(randomEnemyTarget, latestActorState.playerParty, latestActorState.enemyParty);
 
-      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabledRef.current && !gameOverRef) {
+      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabled.current && !gameOverRef) {
         performAttack(currentActorForAction, currentTargetForAction);
       } else {
         addLogMessage(`Auto-battle for ${actor.name} aborted.`);
@@ -162,9 +162,9 @@ export function useBattleLogic() {
   }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, getOrblingWithLatestStatsUtil, gameOverRef]);
 
   const toggleAutoBattle = useCallback(() => {
-    const newAutoBattleState = !isAutoBattleEnabledRef.current;
+    const newAutoBattleState = !isAutoBattleEnabled.current;
     battleStore.setIsAutoBattleEnabled(newAutoBattleState); // Update store state
-    isAutoBattleEnabledRef.current = newAutoBattleState; // Sync ref
+    isAutoBattleEnabled.current = newAutoBattleState; // Sync ref
 
     addLogMessage(`Auto-Battle ${newAutoBattleState ? 'Enabled' : 'Disabled'}.`);
 
@@ -257,7 +257,7 @@ export function useBattleLogic() {
     }
 
     if (actorForProcessing.isPlayer) {
-      if (isAutoBattleEnabledRef.current) {
+      if (isAutoBattleEnabled.current) {
         battleStore.setShowActionButtons(false);
         battleStore.setIsTargeting(false);
         battleStore.setSelectedTarget(null);
@@ -323,7 +323,7 @@ export function useBattleLogic() {
 
   const onAttackClick = useCallback(() => {
     const storeState = useBattleStateStore.getState();
-    if (gameOverRef || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || storeState.isTargeting || isAutoBattleEnabledRef.current) return;
+    if (gameOverRef || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || storeState.isTargeting || isAutoBattleEnabled.current) return;
     if (isProcessingTurnRef.current || isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) {
       addLogMessage("Battle system is busy. Please wait."); return;
     }
@@ -334,8 +334,8 @@ export function useBattleLogic() {
 
   const onTargetSelect = useCallback((target: Orbling) => {
     const storeState = useBattleStateStore.getState();
-    if (gameOverRef || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !storeState.isTargeting || isAutoBattleEnabledRef.current) {
-      if (storeState.isTargeting && !isAutoBattleEnabledRef.current) {
+    if (gameOverRef || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !storeState.isTargeting || isAutoBattleEnabled.current) {
+      if (storeState.isTargeting && !isAutoBattleEnabled.current) {
         if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
         battleStore.setShowActionButtons(true);
         battleStore.setIsTargeting(false);
