@@ -4,17 +4,16 @@
 import { useEffect, useCallback, useMemo, useRef } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
-import { useBattleStateStore, type Orbling, type BattleOutcome } from "@/services/BattleStateService";
-// import { /* TODO: getOrblingWithLatestStatsUtil (function missing, needs reimplementation) */ } from "./battleUtils"; // Removed: module does not exist
-import { BattleInitializationService } from "@/services/BattleInitializationService"; // Import BattleInitializationService
-import { BattleFlowService } from "@/services/BattleFlowService"; // Import BattleFlowService
-import { ActionExecutionService } from "@/services/ActionExecutionService"; // Import ActionExecutionService
-import { AIControllerService } from "@/services/AIControllerService"; // Import AIControllerService
-import { BattleRewardService } from "@/services/BattleRewardService"; // Import BattleRewardService
+import { useBattleStateStore, type Orbling, type BattleOutcome } from "@/features/battle/services/BattleStateService";
+import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
+import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
+import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
+import { AIControllerService } from "@/features/battle/services/AIControllerService";
+import { BattleRewardService } from "@/features/battle/services/BattleRewardService";
 import { advanceToNextActorLogic } from "./turnManager";
 import { performPlayerAttackLogic, performEnemyActionLogic } from "./actionExecutor";
 import { initializeBattleLogic, checkAndHandleGameOverLogic, handleBattleOutcomeLogic, type InitializeBattleResult } from "./battleLifecycle";
-import { AUTO_BATTLE_ACTION_DELAY } from "@/data/battleConstants";
+import { AUTO_BATTLE_ACTION_DELAY } from "@/features/battle/data/battleConstants";
 
 export type { Orbling, BattleOutcome };
 
@@ -143,8 +142,8 @@ export function useBattleLogic() {
     const timeoutId = setTimeout(() => {
       isAutoProcessingCurrentActorRef.current = false;
       const latestActorState = useBattleStateStore.getState();
-      const currentActorForAction = /* TODO: reimplement getOrblingWithLatestStatsUtil */ actor;
-      const currentTargetForAction = /* TODO: reimplement getOrblingWithLatestStatsUtil */ randomEnemyTarget;
+      const currentActorForAction = actor;
+      const currentTargetForAction = randomEnemyTarget;
 
       if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabled.current && !gameOverRef) {
         performAttack(currentActorForAction, currentTargetForAction);
@@ -159,7 +158,7 @@ export function useBattleLogic() {
       clearActionTimeout();
     }, AUTO_BATTLE_ACTION_DELAY);
     setActionTimeout(timeoutId);
-  }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, /* TODO: getOrblingWithLatestStatsUtil (function missing, needs reimplementation) */, gameOverRef]);
+  }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, gameOverRef]);
 
   const toggleAutoBattle = useCallback(() => {
     const newAutoBattleState = !isAutoBattleEnabled.current;
@@ -234,7 +233,7 @@ export function useBattleLogic() {
     if (isProcessingTurnRef.current && !(storeSnapshot.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
 
     const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
-    const actorForProcessing = actorFromQueue ? /* TODO: reimplement getOrblingWithLatestStatsUtil */ actorFromQueue : null;
+    const actorForProcessing = actorFromQueue || null;
     
     currentActorForDisplayRef.current = actorForProcessing;
 
@@ -364,7 +363,7 @@ export function useBattleLogic() {
     }
     const actorFromQueue = storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex];
     if (!actorFromQueue) return null;
-    return /* TODO: reimplement getOrblingWithLatestStatsUtil */ actorFromQueue || null;
+    return actorFromQueue || null;
   }, [turnQueue, currentTurnIndex, playerParty, enemyParty]);
 
   const anyProcessingLockActive = isProcessingTurnRef.current || isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current;
