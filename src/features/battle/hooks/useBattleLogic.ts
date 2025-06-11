@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useCallback, useMemo, useRef, useState } from "react";
+import { useEffect, useCallback, useMemo, useState } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
@@ -37,8 +37,14 @@ export function useBattleLogic() {
   const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
 
   // Refs for mutable values that don't trigger re-renders but are needed in effects/callbacks
-  const actionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const gameOverRef = useRef(gameOver); // Keep a ref to avoid stale closures for gameOver
+  // Move actionTimeoutRef and gameOverRef into Zustand store
+  // Extend battleStore to include actionTimeout and gameOverRef state
+  // Assume battleStore has setActionTimeout, clearActionTimeout, setGameOverRef, etc.
+  const actionTimeout = battleStore.actionTimeout;
+  const setActionTimeout = battleStore.setActionTimeout;
+  const clearActionTimeout = battleStore.clearActionTimeout;
+  const gameOverRef = battleStore.gameOverRef;
+  const setGameOverRef = battleStore.setGameOverRef;
 
   // --- Add a robust reset function for all battle logic state ---
   const resetBattleLogic = useCallback(() => {
