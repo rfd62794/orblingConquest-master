@@ -39,7 +39,7 @@ export function useBattleLogic() {
   const gameOverRef = useRef(gameOver); // Keep a ref to avoid stale closures for gameOver
 
   // --- Add a robust reset function for all battle logic state ---
-  // Duplicate declaration removed. Only one resetBattleLogic should exist.
+  const resetBattleLogic = useCallback(() => {
     console.log('[resetBattleLogic] Called');
     // --- Confirmation Step 1: Clear all timeouts and refs ---
     if (actionTimeoutRef.current) {
