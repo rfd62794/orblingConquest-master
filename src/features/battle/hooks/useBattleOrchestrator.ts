@@ -143,8 +143,8 @@ export function useBattleLogic() {
     const timeoutId = setTimeout(() => {
       isAutoProcessingCurrentActorRef.current = false;
       const latestActorState = useBattleStateStore.getState();
-      const currentActorForAction = /* TODO: getOrblingWithLatestStatsUtil (function missing, needs reimplementation) */(actor, latestActorState.playerParty, latestActorState.enemyParty);
-      const currentTargetForAction = /* TODO: getOrblingWithLatestStatsUtil (function missing, needs reimplementation) */(randomEnemyTarget, latestActorState.playerParty, latestActorState.enemyParty);
+      const currentActorForAction = /* TODO: reimplement getOrblingWithLatestStatsUtil */ actor;
+      const currentTargetForAction = /* TODO: reimplement getOrblingWithLatestStatsUtil */ randomEnemyTarget;
 
       if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabled.current && !gameOverRef) {
         performAttack(currentActorForAction, currentTargetForAction);
@@ -234,7 +234,7 @@ export function useBattleLogic() {
     if (isProcessingTurnRef.current && !(storeSnapshot.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
 
     const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
-    const actorForProcessing = actorFromQueue ? /* TODO: getOrblingWithLatestStatsUtil (function missing, needs reimplementation) */(actorFromQueue, storeSnapshot.playerParty, storeSnapshot.enemyParty) : null;
+    const actorForProcessing = actorFromQueue ? /* TODO: reimplement getOrblingWithLatestStatsUtil */ actorFromQueue : null;
     
     currentActorForDisplayRef.current = actorForProcessing;
 
@@ -364,7 +364,7 @@ export function useBattleLogic() {
     }
     const actorFromQueue = storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex];
     if (!actorFromQueue) return null;
-    return /* TODO: getOrblingWithLatestStatsUtil (function missing, needs reimplementation) */(actorFromQueue, storeSnapshot.playerParty, storeSnapshot.enemyParty) || null;
+    return /* TODO: reimplement getOrblingWithLatestStatsUtil */ actorFromQueue || null;
   }, [turnQueue, currentTurnIndex, playerParty, enemyParty]);
 
   const anyProcessingLockActive = isProcessingTurnRef.current || isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current;
