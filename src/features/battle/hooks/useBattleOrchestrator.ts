@@ -334,36 +334,127 @@ export function useBattleLogic() {
 
   const onAttackClick = useCallback(() => {
     const storeState = useBattleStateStore.getState();
-    if (gameOverRef || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || storeState.isTargeting || isAutoBattleEnabled.current) return;
+    if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || storeState.isTargeting || isAutoBattleEnabled) return;
     if (isProcessingTurnRef.current || isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) {
       addLogMessage("Battle system is busy. Please wait."); return;
     }
     isProcessingTurnRef.current = true;
- ActionExecutionService.requestTargetSelectionForAttack(); // Call the new service function
-    battleStore.addLogMessage(`${storeState.activePlayerOrbling.name}, select a target to attack.`);
-  }, [addLogMessage, battleStore]);
-
-  const onTargetSelect = useCallback((target: Orbling) => {
-    const storeState = useBattleStateStore.getState();
-    if (gameOverRef || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !storeState.isTargeting || isAutoBattleEnabled.current) {
-      if (storeState.isTargeting && !isAutoBattleEnabled.current) {
-        if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-        battleStore.setShowActionButtons(true);
-        battleStore.setIsTargeting(false);
-      }
-      return;
-    }
+    // Set targeting mode in the battle state
+    setIsTargeting(true);
+    setShowActionButtons(false);
+    setIsTargeting(false);
+    setSelectedTarget(null);
     
-    if (target.isPlayer === storeState.activePlayerOrbling.isPlayer) {
-      addLogMessage("Cannot target your own team members for an attack!");
-      if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-      battleStore.setIsTargeting(false);
-      battleStore.setShowActionButtons(true);
-      return;
+    // Start processing if we have a valid player actor and not already processing
+    if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
+      if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
+        isProcessingTurnRef.current = true;
+        initiateAutoBattleAction(currentActiveOrbling);
+      }
     }
-    ActionExecutionService.executeAttackOnTarget(storeState.activePlayerOrbling, target);
-  }, [performAttack, addLogMessage, battleStore]);
+  } else { // Auto-battle was just disabled
+    addLogMessage(`Auto-Battle Disabled.`);
+    setShowActionButtons(true);
+    
+    // Clear any pending actions
+    if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
+      clearAllActionTimeouts();
+      isProcessingTurnRef.current = false;
+    }
+  }
+}, [addLogMessage, battleStore, initiateAutoBattleAction, clearAllActionTimeouts]);
 
+
+const initializeBattleWrapper = useCallback((): boolean => {
+  clearAllActionTimeouts();
+  isProcessingTurnRef.current = false;
+  isHandlingActionDelayRef.current = false;
+  isAutoProcessingCurrentActorRef.current = false;
+  initialBattleSetupDoneRef.current = false;
+  loggedTurnStartKeyRef.current = null;
+  battleStore.setIsAutoBattleEnabled(false);
+  
+  const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext);
+
+  if (initialPartiesResult.success && initialPartiesResult.playerParty && initialPartiesResult.enemyParty) {
+    battleStore.initializeBattleParties(initialPartiesResult.playerParty, initialPartiesResult.enemyParty);
+    initialBattleSetupDoneRef.current = true;
+    return true;
+  } else {
+    if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+    return false;
+  }
+}, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, checkGameOver]);
+
+useEffect(() => { // mainTurnProcessingEffect
+  if (gameOverRef) {
+    if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+    return;
+  }
+  if (!isGameLoaded || !initialBattleSetupDoneRef.current) {
+    if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+    return;
+  }
+  if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
+  
+  const storeSnapshot = useBattleStateStore.getState();
+  if (isProcessingTurnRef.current && !(storeSnapshot.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
+
+  const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
+  const actorForProcessing = actorFromQueue || null;
+  
+  currentActorForDisplayRef.current = actorForProcessing;
+
+  if (!actorForProcessing || actorForProcessing.currentHp <= 0) {
+    if (!checkGameOver()) {
+      advanceTurn();
+    } else {
+      if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+    }
+    return;
+  }
+
+  isProcessingTurnRef.current = true;
+  battleStore.setActivePlayerOrbling(actorForProcessing.isPlayer ? actorForProcessing : null);
+
+  const turnKey = `${storeSnapshot.roundCount}-${actorForProcessing.id}`;
+  if (loggedTurnStartKeyRef.current !== turnKey) {
+    battleStore.addLogMessage(`${actorForProcessing.isPlayer ? '' : 'Enemy '}${actorForProcessing.name}'s turn.`);
+    loggedTurnStartKeyRef.current = turnKey;
+  }
+
+  if (actorForProcessing.isPlayer) {
+    if (isAutoBattleEnabled.current) {
+      battleStore.setShowActionButtons(false);
+      battleStore.setIsTargeting(false);
+      battleStore.setSelectedTarget(null);
+      initiateAutoBattleAction(actorForProcessing);
+    } else {
+      battleStore.setShowActionButtons(true);
+      battleStore.setIsTargeting(false);
+      battleStore.setSelectedTarget(null);
+      isProcessingTurnRef.current = false;
+    }
+  } else {
+    battleStore.setShowActionButtons(false);
+    battleStore.setIsTargeting(false);
+    battleStore.setSelectedTarget(null);
+    performEnemyTurn(actorForProcessing);
+  }
+}, [
+  isGameLoaded, currentTurnIndex, roundCount, turnQueue, playerParty, enemyParty, gameOver, showActionButtons, activePlayerOrbling, // Store states
+  battleStore, // Direct store actions
+  advanceTurn, initiateAutoBattleAction, performEnemyTurn, checkGameOver // Callbacks
+]);
+
+useEffect(() => { // Sync player orbling names from GameDataContext to battle state
+  if (!isGameLoaded || !initialBattleSetupDoneRef.current || !battleStore.playerParty.length) return;
+  let namesActuallyChanged = false;
+  const updatedPlayerPartyData = battleStore.playerParty.map(battleOrbling => {
+    const contextOrbling = contextPlayerOrblings.find(co => co.id === battleOrbling.id);
+    if (contextOrbling && battleOrbling.name !== contextOrbling.name) {
+      namesActuallyChanged = true;
+      return { ...battleOrbling, name: contextOrbling.name };
   const updateOrblingNameInBattle = useCallback((orblingId: number, newName: string) => {
     updateContextOrblingName(orblingId, newName);
   }, [updateContextOrblingName]);
