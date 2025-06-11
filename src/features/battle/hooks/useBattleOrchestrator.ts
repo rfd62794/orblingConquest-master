@@ -171,25 +171,33 @@ export function useBattleLogic() {
   }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, gameOverRef]);
 
   const toggleAutoBattle = useCallback(() => {
-    setIsAutoBattleEnabled(!isAutoBattleEnabled);
-    if (!isAutoBattleEnabled) {
-      if (actor?.isPlayer && actor.currentHp > 0 && !gameOverRef) {
+    // Toggle auto battle state
+    const newAutoBattleState = !isAutoBattleEnabled;
+    setIsAutoBattleEnabled(newAutoBattleState);
+    
+    // Get current active player orbling
+    const currentActiveOrbling = battleStore.activePlayerOrbling;
+    
+    if (newAutoBattleState) { // Auto-battle was just enabled
+      addLogMessage(`Auto-Battle Enabled.`);
+      setShowActionButtons(false);
+      setIsTargeting(false);
+      setSelectedTarget(null);
+      
+      // Start processing if we have a valid player actor and not already processing
+      if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
         if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
           isProcessingTurnRef.current = true;
-          initiateAutoBattleAction(actor);
+          initiateAutoBattleAction(currentActiveOrbling);
         }
       }
-    } else {
-      clearAllActionTimeouts();
-      isAutoProcessingCurrentActorRef.current = false;
-      if (actor?.isPlayer && actor.currentHp > 0 && !gameOverRef) {
-        battleStore.setShowActionButtons(true);
-        // battleStore.setActivePlayerOrbling(actor); // Already set if it's their turn
-        battleStore.setIsTargeting(false);
-        if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current) {
-          isProcessingTurnRef.current = false;
-        }
-      } else if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !storeState.activePlayerOrbling) {
+    } else { // Auto-battle was just disabled
+      addLogMessage(`Auto-Battle Disabled.`);
+      setShowActionButtons(true);
+      
+      // Clear any pending actions
+      if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
+        clearAllActionTimeouts();
         isProcessingTurnRef.current = false;
       }
     }
