@@ -23,64 +23,6 @@ export function useBattleLogic() {
   // Destructure all needed state and actions from the store
   const battleStore = useBattleStateStore();
 
-
-  // --- Add a robust reset function for all battle logic state ---
-  const resetBattleLogic = useCallback(() => {
-    console.log('[resetBattleLogic] Called');
-    // --- Confirmation Step 1: Clear all timeouts and refs ---
-    if (actionTimeoutRef.current) {
-      clearTimeout(actionTimeoutRef.current);
-      actionTimeoutRef.current = null;
-      console.log('[resetBattleLogic] Cleared actionTimeoutRef');
-    } else {
-      console.log('[resetBattleLogic] No actionTimeoutRef to clear');
-    }
-    gameOverRef.current = null;
-    // --- Confirmation Step 2: Reset all battle store state ---
-    if (typeof battleStore.resetBattleState === 'function') {
-      console.log('[resetBattleLogic] Calling battleStore.resetBattleState()');
-      battleStore.resetBattleState();
-    } else {
-      console.warn('[resetBattleLogic] battleStore.resetBattleState not found');
-      battleStore.setIsProcessingTurn(false);
-      battleStore.setShowActionButtons(false);
-      battleStore.setIsTargeting(false);
-      battleStore.setActivePlayerOrbling(null);
-      battleStore.setSelectedTarget(null);
-      battleStore.setTurnQueue([]);
-      battleStore.setCurrentActorId(null);
-      battleStore.setPlayerParty([]);
-      battleStore.setEnemyParty([]);
-      battleStore.clearBattleLog();
-      battleStore.setRoundCount(1);
-      battleStore.setGameOver(null);
-      battleStore.setBattleOutcome(null);
-    }
-    // --- Confirmation Step 3: Log critical state after reset ---
-    const postResetState = useBattleStateStore.getState();
-    console.log('[resetBattleLogic] After reset:', {
-      playerParty: postResetState.playerParty,
-      enemyParty: postResetState.enemyParty,
-      turnQueue: postResetState.turnQueue,
-      currentTurnIndex: postResetState.currentTurnIndex,
-      currentActorId: postResetState.currentActorId,
-      roundCount: postResetState.roundCount,
-      isProcessingTurn: postResetState.isProcessingTurn,
-      gameOver: postResetState.gameOver,
-      battleOutcome: postResetState.battleOutcome,
-    });
-    if (postResetState.isProcessingTurn !== false) {
-      console.error('[CONFIRMATION] isProcessingTurn should be false after reset but is', postResetState.isProcessingTurn);
-    } else {
-      console.log('[CONFIRMATION] isProcessingTurn is false after reset (expected)');
-    }
-    if (actionTimeoutRef.current !== null) {
-      console.error('[CONFIRMATION] actionTimeoutRef should be null after reset but is', actionTimeoutRef.current);
-    } else {
-      console.log('[CONFIRMATION] actionTimeoutRef is null after reset (expected)');
-    }
-    // Add more confirmation logs as needed
-  }, [battleStore, actionTimeoutRef]);
   const {
     playerParty, enemyParty, battleLog, turnQueue,
     gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
