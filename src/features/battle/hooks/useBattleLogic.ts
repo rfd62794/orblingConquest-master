@@ -16,12 +16,12 @@ import { AUTO_BATTLE_ACTION_DELAY, ENEMY_ACTION_DELAY, PLAYER_ACTION_DELAY } fro
 export type { Orbling, BattleOutcome };
 
 export function useBattleLogic() {
+  // Session ID for robust multi-battle support
+  const [battleSessionId, setBattleSessionId] = useState(0);
   // --- Diagnostic: Log session transitions ---
   useEffect(() => {
     console.log(`[useBattleLogic] New session: battleSessionId=${battleSessionId} at ${new Date().toLocaleTimeString()}`);
   }, [battleSessionId]);
-  // Session ID for robust multi-battle support
-  const [battleSessionId, setBattleSessionId] = useState(0);
   const gameDataContext = useGameData();
   const { isGameLoaded, gameData } = gameDataContext; // Added gameData
   const { toast } = useToast();
