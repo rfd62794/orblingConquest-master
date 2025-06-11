@@ -41,14 +41,15 @@ export function useBattleLogic() {
   const isAutoProcessingCurrentActorRef = useRef(false);
   const initialBattleSetupDoneRef = useRef(false);
   const initialPlayerPartyIdsRef = useRef<number[]>([]);
-  const isAutoBattleEnabledRef = useRef(isAutoBattleEnabled);
-  const gameOverRef = useRef(gameOver);
   const loggedTurnStartKeyRef = useRef<string | null>(null);
 
   // --- Use Zustand store-driven timeout and game over state ---
   const actionTimeout = battleStore.actionTimeout;
   const setActionTimeout = battleStore.setActionTimeout;
   const clearActionTimeout = battleStore.clearActionTimeout;
+  // Migrated: gameOverRef is now managed by Zustand store
+  // const gameOverRef = useRef(gameOver);
+  const gameOver = battleStore.gameOver;
   const gameOverRef = battleStore.gameOverRef;
   const setGameOverRef = battleStore.setGameOverRef;
 
