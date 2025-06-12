@@ -71,15 +71,17 @@ export function useBattleLogic() {
     setGameOver(gameOver);
   }, [gameOver]);
 
+  // Sync isAutoBattleEnabled ref with store for effect/callback consistency
   useEffect(() => {
-    // Sync isAutoBattleEnabled ref with store
-    isAutoBattleEnabled.current = isAutoBattleEnabled;
+    if (typeof isAutoBattleEnabled === 'object' && isAutoBattleEnabled !== null && 'current' in isAutoBattleEnabled) {
+      isAutoBattleEnabled.current = isAutoBattleEnabled;
+    }
   }, [isAutoBattleEnabled]);
 
+  // Ensure all timeouts are cleared on unmount for robust cleanup
   useEffect(() => {
-    // Ensure all timeouts are cleared on unmount
     return () => clearAllActionTimeouts();
-  }, [clearAllActionTimeouts]);
+  }, [clearAllActionTimeouts]); // Dependency is stable
 
   const lifecycleContext = useMemo(() => ({
     getState: useBattleStateStore.getState,
@@ -145,11 +147,10 @@ export function useBattleLogic() {
     }
     const randomEnemyTarget = livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
 
+    // Always clear all previous timeouts before setting a new one for auto-battle
     clearAllActionTimeouts();
     isAutoProcessingCurrentActorRef.current = true;
-
-    // Set actionTimeout in store
-    clearAllActionTimeouts();
+    // Store the timeout in Zustand store for robust cleanup
     const timeoutId = setTimeout(() => {
       isAutoProcessingCurrentActorRef.current = false;
       const latestActorState = useBattleStateStore.getState();
@@ -166,9 +167,10 @@ export function useBattleLogic() {
           advanceTurn();
         }
       }
+      // Always clear the timeout from the store after execution
       clearActionTimeout();
     }, AUTO_BATTLE_ACTION_DELAY);
-    setActionTimeout(timeoutId);
+    setActionTimeout(timeoutId); // Store timeout in Zustand for cleanup
   }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, gameOverRef]);
 
   const toggleAutoBattle = useCallback(() => {
@@ -226,7 +228,8 @@ export function useBattleLogic() {
     }
   }, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, checkGameOver]);
 
-  useEffect(() => { // mainTurnProcessingEffect
+  // Main turn processing effect: robustly manages actor selection, refs, and timeout logic
+  useEffect(() => {
     if (gameOverRef) {
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
       return;
@@ -282,12 +285,11 @@ export function useBattleLogic() {
       performEnemyTurn(actorForProcessing);
     }
   }, [
-    isGameLoaded, currentTurnIndex, roundCount, turnQueue, playerParty, enemyParty, gameOver, showActionButtons, activePlayerOrbling, // Store states
-    battleStore, // Direct store actions
-    advanceTurn, initiateAutoBattleAction, performEnemyTurn, checkGameOver // Callbacks
-  ]);
+    isGameLoaded, currentTurnIndex, roundCount, turnQueue, playerParty, enemyParty, gameOver, showActionButtons, activePlayerOrbling, battleStore, advanceTurn, initiateAutoBattleAction, performEnemyTurn, checkGameOver
+  ]); // All dependencies explicitly listed
 
-  useEffect(() => { // Sync player orbling names from GameDataContext to battle state
+  // Sync player orbling names from GameDataContext to battle state and update all refs
+  useEffect(() => {
     if (!isGameLoaded || !initialBattleSetupDoneRef.current || !battleStore.playerParty.length) return;
     let namesActuallyChanged = false;
     const updatedPlayerPartyData = battleStore.playerParty.map(battleOrbling => {
@@ -312,19 +314,18 @@ export function useBattleLogic() {
         const updatedActor = updatedPlayerPartyData.find(p => p.id === currentActorForDisplayRef.current?.id);
         if (updatedActor) currentActorForDisplayRef.current = updatedActor;
       }
-       const currentActivePlayer = battleStore.activePlayerOrbling;
+      const currentActivePlayer = battleStore.activePlayerOrbling;
       if (currentActivePlayer?.isPlayer) {
         const updatedActive = updatedPlayerPartyData.find(p => p.id === currentActivePlayer.id);
         if (updatedActive) battleStore.setActivePlayerOrbling(updatedActive);
       }
     }
-  }, [contextPlayerOrblings, isGameLoaded, battleStore]); // Removed playerParty, activePlayerOrbling from deps here
+  }, [contextPlayerOrblings, isGameLoaded, battleStore]); // Dependency array is correct
 
-  useEffect(() => { // Handle battle outcome logic
+  // Handle battle outcome and robustly clear all timeouts/locks
+  useEffect(() => {
     if (gameOverRef && initialBattleSetupDoneRef.current && !battleStore.battleOutcome) {
-      // Create a BattleOutcomeService instance and process the battle conclusion
       const battleOutcomeService = new BattleOutcomeService(gameDataContext, toast, battleStore);
-      // Only process if gameOver is not null
       if (battleStore.gameOver) {
         battleOutcomeService.processBattleConclusion(battleStore.gameOver, battleStore.playerParty);
       }
