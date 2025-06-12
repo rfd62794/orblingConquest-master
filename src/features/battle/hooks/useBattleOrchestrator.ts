@@ -72,12 +72,12 @@ export function useBattleLogic() {
   }, [gameOver]);
 
   useEffect(() => {
-    console.log('Effect: isAutoBattleEnabled');
+    // Sync isAutoBattleEnabled ref with store
     isAutoBattleEnabled.current = isAutoBattleEnabled;
   }, [isAutoBattleEnabled]);
 
   useEffect(() => {
-    console.log('Effect: clearAllActionTimeouts');
+    // Ensure all timeouts are cleared on unmount
     return () => clearAllActionTimeouts();
   }, [clearAllActionTimeouts]);
 
@@ -149,6 +149,7 @@ export function useBattleLogic() {
     isAutoProcessingCurrentActorRef.current = true;
 
     // Set actionTimeout in store
+    clearAllActionTimeouts();
     const timeoutId = setTimeout(() => {
       isAutoProcessingCurrentActorRef.current = false;
       const latestActorState = useBattleStateStore.getState();
