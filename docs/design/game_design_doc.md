@@ -27,9 +27,7 @@
 **Target Audience:** Fans of classic JRPGs, monster-collecting, and strategic party RPGs
 
 **Premise:**  
-After a catastrophic crash, the player’s ship becomes the gateway to a natural sanctuary on an uncharted planet. The “Synthesis Lab” within the wreckage becomes the base of operations. Players must research, train, and breed the native Orblings to survive and thrive, progressing through a tight loop of Battle → Train → Breed.
-
----
+After a catastrophic crash, the player's ship becomes the gateway to a natural sanctuary on an uncharted planet. The "Synthesis Lab" within the wreckage becomes the base of operations. Players must research, train, and breed the native Orblings to survive and thrive, progressing through a tight loop of Battle → Train → Breed.
 
 ## 2. Core Gameplay Loop
 
