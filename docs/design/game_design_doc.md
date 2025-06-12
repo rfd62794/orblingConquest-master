@@ -340,16 +340,8 @@ Encounters and enemy design are central to Orbling Conquest’s progression and 
 ---
 
 ## 5. Extensibility & Future Evolution
-- **Modular Architecture:** New skills, roles, Orbling types, and mechanics can be added with minimal refactoring.
-- **Service-Oriented:** Core logic is encapsulated in services for easy testing and extension.
-- **Planned Features:**
-    - Advanced breeding and generational progression
-    - Expanded skill trees and crafting
-    - Status effects, buffs/debuffs
-    - Multiplayer and advanced AI
-    - Richer world and story events
-- **UI/UX:** Designed for future expansion, including mobile, multiplayer, and advanced management features.
 
+Orbling Conquest is architected for long-term growth and easy addition of new features. The modular, service-oriented structure and state management via Zustand enable rapid iteration and expansion.
 ---
 
 ## 3. User Interface & Settings
