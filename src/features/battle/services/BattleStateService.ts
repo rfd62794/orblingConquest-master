@@ -6,7 +6,7 @@ import type { PlayerOrblingStats as ContextPlayerOrblingStats, LevelUpResult as 
 import { get } from 'http';
 
 // --- Type Definitions ---
-interface OrblingStats {
+export interface OrblingStats {
   hp: number; maxHp: number; mp: number; maxMp: number;
   atk: number; def: number; matk: number; mdef: number; spd: number;
 }
