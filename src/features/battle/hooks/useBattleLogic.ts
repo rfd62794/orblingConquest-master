@@ -5,6 +5,7 @@ import { useEffect, useCallback, useMemo, useState } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
+import { useBattleUIStateStore } from "@/features/battle/services/BattleUIStateStore"; // UI state store
 import { useSettingsStore } from "@/features/settings/useSettingsStore";
 import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
 import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
@@ -26,15 +27,20 @@ export function useBattleLogic() {
   const { isGameLoaded, gameData } = gameDataContext; // Added gameData
   const { toast } = useToast();
   
-  // Destructure all needed state and actions from the store
+  // Destructure all needed state and actions from the stores
   const battleStore = useBattleStateStore();
+  const battleUIStore = useBattleUIStateStore();
 
+  // Core battle state
   const {
     playerParty, enemyParty, battleLog, turnQueue,
-    gameOver, battleOutcome, activePlayerOrbling, selectedTarget, isTargeting,
-    showActionButtons, currentActorId, roundCount,
-    isProcessingTurn,
+    gameOver, battleOutcome, activePlayerOrbling, currentActorId, roundCount,
   } = battleStore;
+  // UI state
+  const {
+    selectedTarget, isTargeting, showActionButtons, isProcessingTurn,
+    setSelectedTarget, setIsTargeting, setShowActionButtons, setIsProcessingTurn, resetUIState
+  } = battleUIStore;
 
   // Use global persistent auto-battle toggle
   const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
@@ -71,11 +77,8 @@ export function useBattleLogic() {
       battleStore.resetBattleState();
     } else {
       console.warn('[resetBattleLogic] battleStore.resetBattleState not found');
-      battleStore.setIsProcessingTurn(false);
-      battleStore.setShowActionButtons(false);
-      battleStore.setIsTargeting(false);
+      // Reset core state
       battleStore.setActivePlayerOrbling(null);
-      battleStore.setSelectedTarget(null);
       battleStore.setTurnQueue([]);
       battleStore.setCurrentActorId(null);
       battleStore.setPlayerParty([]);
@@ -85,6 +88,8 @@ export function useBattleLogic() {
       battleStore.setGameOver(null);
       battleStore.setBattleOutcome(null);
     }
+    // Always reset UI state as well
+    resetUIState();
     // --- Confirmation Step 3: Log critical state after reset ---
     const postResetState = useBattleStateStore.getState();
     console.log('[resetBattleLogic] After reset:', {
@@ -98,8 +103,8 @@ export function useBattleLogic() {
       gameOver: postResetState.gameOver,
       battleOutcome: postResetState.battleOutcome,
     });
-    if (postResetState.isProcessingTurn !== false) {
-      console.error('[CONFIRMATION] isProcessingTurn should be false after reset but is', postResetState.isProcessingTurn);
+    if (battleUIStore.getState().isProcessingTurn !== false) {
+      console.error('[CONFIRMATION] isProcessingTurn should be false after reset but is', battleUIStore.getState().isProcessingTurn);
     } else {
       console.log('[CONFIRMATION] isProcessingTurn is false after reset (expected)');
     }
@@ -190,11 +195,8 @@ export function useBattleLogic() {
     if (typeof battleStore.resetBattleState === 'function') {
       battleStore.resetBattleState();
     } else {
-      battleStore.setIsProcessingTurn(false);
-      battleStore.setShowActionButtons(false);
-      battleStore.setIsTargeting(false);
+      // Reset core state
       battleStore.setActivePlayerOrbling(null);
-      battleStore.setSelectedTarget(null);
       battleStore.setTurnQueue([]);
       battleStore.setCurrentActorId(null);
       battleStore.setPlayerParty([]);
@@ -204,6 +206,8 @@ export function useBattleLogic() {
       battleStore.setGameOver(null);
       battleStore.setBattleOutcome(null);
     }
+    // Always reset UI state as well
+    resetUIState();
     // Immediately initialize a new battle
     return initializeBattleWrapper();
   }, [battleStore, initializeBattleWrapper]);
@@ -219,14 +223,14 @@ export function useBattleLogic() {
 
     if (gameOverRef) {
       if (isProcessingTurn) { // Use reactive isProcessingTurn
-        battleStore.setIsProcessingTurn(false);
+        setIsProcessingTurn(false);
       }
       return;
     }
     
     if (!currentActorId) {
         if (isProcessingTurn) {
-            battleStore.setIsProcessingTurn(false);
+            setIsProcessingTurn(false);
         }
         // If no actor but game not over, advance turn or check game over again.
         // This path should ideally be handled by advanceTurn finding no valid next actor.
@@ -257,17 +261,17 @@ export function useBattleLogic() {
 
     // --- FIX: Auto-battle player turn should trigger AI action immediately ---
     if (actor.isPlayer && isAutoBattleEnabled) {
-      battleStore.setShowActionButtons(false);
-      battleStore.setIsTargeting(false);
+      setShowActionButtons(false);
+      setIsTargeting(false);
       if (!isProcessingTurn) {
-        battleStore.setIsProcessingTurn(true);
+        setIsProcessingTurn(true);
       }
       battleStore.addLogMessage(`Auto-Battle: ${actor.name} choosing action...`);
       // Use Zustand store-driven timeout
       const timeoutId = setTimeout(() => {
         aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
         if (!gameOverRef) battleFlowService.advanceTurn();
-        battleStore.setIsProcessingTurn(false);
+        setIsProcessingTurn(false);
         clearActionTimeout();
       }, AUTO_BATTLE_ACTION_DELAY);
       setActionTimeout(timeoutId);
@@ -278,8 +282,8 @@ export function useBattleLogic() {
     if (actor.isPlayer && !isAutoBattleEnabled) { // Manual Player Turn
       console.log(`[BattleLogic] Main Turn Effect: Manual turn for ${actor.name}. Setting up UI, ensuring lock is released.`);
       // Conditional UI updates
-      if (currentBattleStateFromStore.showActionButtons !== true) battleStore.setShowActionButtons(true);
-      if (currentBattleStateFromStore.isTargeting !== false) battleStore.setIsTargeting(false);
+      if (currentBattleStateFromStore.showActionButtons !== true) setShowActionButtons(true);
+      if (currentBattleStateFromStore.isTargeting !== false) setIsTargeting(false);
       
       if ((currentBattleStateFromStore.activePlayerOrbling?.id ?? null) !== (newActivePlayerOrbling?.id ?? null) || 
           (currentBattleStateFromStore.activePlayerOrbling && !newActivePlayerOrbling) ||
@@ -288,17 +292,17 @@ export function useBattleLogic() {
         battleStore.setActivePlayerOrbling(newActivePlayerOrbling);
       }
       
-      battleStore.setIsProcessingTurn(false); // System is now waiting for player input, so not "processing a turn sequence"
+      setIsProcessingTurn(false); // System is now waiting for player input, so not "processing a turn sequence"
 
     } else { // AI Turn or Auto-Battle Player Turn
       console.log(`[BattleLogic] Main Turn Effect: AI or Auto-battle for ${actor.name}. Acquiring lock for async action.`);
       if (!isProcessingTurn) {
-        battleStore.setIsProcessingTurn(true); // Acquire lock BEFORE setTimeout
+        setIsProcessingTurn(true); // Acquire lock BEFORE setTimeout
       }
 
       // Conditional UI updates
-      if (currentBattleStateFromStore.showActionButtons !== false) battleStore.setShowActionButtons(false);
-      if (currentBattleStateFromStore.isTargeting !== false) battleStore.setIsTargeting(false);
+      if (currentBattleStateFromStore.showActionButtons !== false) setShowActionButtons(false);
+      if (currentBattleStateFromStore.isTargeting !== false) setIsTargeting(false);
       // For AI/auto-battle, activePlayerOrbling is usually null during the AI's "thinking"
       const expectedActiveOrblingForAI: Orbling | null = null;
     if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
@@ -310,7 +314,8 @@ export function useBattleLogic() {
   const onPassTurnClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState();
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    const uiState = useBattleUIStateStore.getState();
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || uiState.isTargeting || isAutoBattleEnabled || uiState.isProcessingTurn) return;
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} passes their turn.`);
     battleFlowService.advanceTurn();
   }, [battleStore, battleFlowService]);
@@ -318,46 +323,48 @@ export function useBattleLogic() {
   const onAttackClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+    const uiState = useBattleUIStateStore.getState();
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || uiState.isTargeting || isAutoBattleEnabled || uiState.isProcessingTurn) return;
     
     console.log("[BattleLogic] onAttackClick: Requesting target selection.");
-    battleStore.setIsTargeting(true);
-    if (currentStoreState.showActionButtons) battleStore.setShowActionButtons(false);
+    setIsTargeting(true);
+    if (uiState.showActionButtons) setShowActionButtons(false);
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name}, select a target.`);
   }, [battleStore]); // Dependencies are minimal, relies on fresh state read
 
   const onTargetSelect = useCallback((target: Orbling) => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
     const currentStoreState = useBattleStateStore.getState(); // Get fresh state
+    const uiState = useBattleUIStateStore.getState();
     const currentActivePlayerOrbling = currentStoreState.activePlayerOrbling;
 
-    if (currentStoreState.gameOver || !currentActivePlayerOrbling || currentActivePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !currentStoreState.isTargeting || useSettingsStore.getState().isAutoBattleEnabled || currentStoreState.isProcessingTurn) {
-      if (currentStoreState.isTargeting) { 
-        battleStore.setIsTargeting(false); 
+    if (currentStoreState.gameOver || !currentActivePlayerOrbling || currentActivePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !uiState.isTargeting || useSettingsStore.getState().isAutoBattleEnabled || uiState.isProcessingTurn) {
+      if (uiState.isTargeting) { 
+        setIsTargeting(false); 
         const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
-        if(!isAutoBattleEnabled && currentActivePlayerOrbling && currentActivePlayerOrbling.currentHp > 0 && !currentStoreState.showActionButtons) {
-          battleStore.setShowActionButtons(true);
+        if(!isAutoBattleEnabled && currentActivePlayerOrbling && currentActivePlayerOrbling.currentHp > 0 && !uiState.showActionButtons) {
+          setShowActionButtons(true);
         }
       }
       return;
     }
     if (target.isPlayer === currentActivePlayerOrbling.isPlayer) {
       battleStore.addLogMessage("Cannot target your own team members for an attack!");
-      battleStore.setIsTargeting(false); 
-      if(!currentStoreState.showActionButtons) battleStore.setShowActionButtons(true); 
+      setIsTargeting(false); 
+      if(!uiState.showActionButtons) setShowActionButtons(true); 
       return;
     }
 
     console.log(`[BattleLogic] onTargetSelect: Target ${target.name} selected for ${currentActivePlayerOrbling.name}.`);
-    battleStore.setIsProcessingTurn(true);
-    if (currentStoreState.showActionButtons) battleStore.setShowActionButtons(false);
-    battleStore.setIsTargeting(false);
+    setIsProcessingTurn(true);
+    if (uiState.showActionButtons) setShowActionButtons(false);
+    setIsTargeting(false);
     
     // Store timeout in Zustand for robust cleanup
     const timeoutId = setTimeout(() => {
       actionExecutionService.performAttackLogic(currentActivePlayerOrbling, target); // Services use their own getState/actions
       if (!gameOverRef) battleFlowService.advanceTurn();
-      battleStore.setIsProcessingTurn(false); 
+      setIsProcessingTurn(false); 
       clearActionTimeout(); // Always clear from store after execution
     }, PLAYER_ACTION_DELAY);
     battleStore.setActionTimeout(timeoutId); // Store in Zustand
@@ -366,7 +373,8 @@ export function useBattleLogic() {
   
   const toggleAutoBattle = useCallback(() => {
     const currentStoreState = useBattleStateStore.getState(); 
-    if (currentStoreState.gameOver || currentStoreState.isProcessingTurn) { 
+    const uiState = useBattleUIStateStore.getState();
+    if (currentStoreState.gameOver || uiState.isProcessingTurn) { 
         battleStore.addLogMessage(`Cannot toggle auto-battle now. ${currentStoreState.gameOver ? 'Game over.' : 'Turn processing.'}`);
         return;
     }
@@ -413,14 +421,19 @@ export function useBattleLogic() {
     battleLog,
     turnQueue,
     activePlayerOrbling,
+    // UI state from UI store
     selectedTarget,
     isTargeting,
+    showActionButtons,
+    isProcessingTurn, // Expose the reactive processing lock state
+    // UI state setters
+    setSelectedTarget,
+    setIsTargeting,
+    setShowActionButtons,
+    setIsProcessingTurn,
     gameOver,
     battleOutcome,
-    showActionButtons,
     roundCount,
-    isProcessingTurn, // Expose the reactive processing lock state
-
     initializeBattleWrapper,
     onAttackClick, 
     onTargetSelect,
@@ -431,4 +444,6 @@ export function useBattleLogic() {
     onDefendClick,
     onPassTurnClick,
   };
+// NOTE: All UI state now comes from useBattleUIStateStore. If you add new UI state, add it here and migrate consumers accordingly.
+
 }
