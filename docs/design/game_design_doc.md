@@ -334,17 +334,8 @@ Synthesis (breeding) lets players create new Orblings by combining two parents. 
     - Base stats + level growth → Role Core modifiers → Final stats.
     - Managed by `OrblingStatEngine` and related services.
 ### 4.6 Encounter & Enemy Design
-- **Exploration:** Menu-driven, zone/biome-based.
-- **Encounters:** Random/scripted, leading to battles or resource finds.
-- **Enemy Orblings:** Mirror player roles for asset reuse and intuitive design.
-- **Drops:** Enemies drop materials for crafting Role Cores.
-- **Encounter Tables:** Weighted random selection for variety; managed by `EncounterTableService`.
 
-### 4.7 Persistent Settings & UI
-- **Auto-Battle Toggle:** Global, persistent (localStorage), accessible from all major screens.
-- **UI/UX:** Clean, modular, and extensible. UI components consume state via hooks/services.
-- **Battle Log:** All major events are logged and displayed.
-- **Settings Store:** Managed by `useSettingsStore` (Zustand).
+Encounters and enemy design are central to Orbling Conquest’s progression and crafting systems. Encounters are generated via weighted tables, ensuring variety and scaling challenge as the player explores new zones.
 
 ---
 
@@ -374,6 +365,7 @@ Synthesis (breeding) lets players create new Orblings by combining two parents. 
   - UI uses a consistent toggle switch, with a tooltip explaining persistence.
   - There is no longer a local, per-battle Auto-Battle toggle; all logic references the global setting.
 
+### 4.7 Persistent Settings & UI
 ---
 
 - **Title:** Orbling Conquest
