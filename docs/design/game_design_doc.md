@@ -46,14 +46,55 @@ graph TD;
     G --> A
 ```
 
-**Loop Explanation:**
-- **Explore:** Menu-driven exploration of biomes/zones, triggering encounters.
-- **Encounter:** Random/scripted events (battles, resources, story).
-- **Battle:** 3v3, turn-based combat with deep party/skill strategy.
-- **Rewards:** XP/RP for progression, materials for crafting, new Orblings.
-- **Train:** Level up Orblings, unlock skills via Role Cores.
-- **Craft:** Build and upgrade Role Cores for new roles and abilities.
-- **Synthesize:** Breed Orblings for improved stats and new potentials.
+### Step-by-Step Breakdown
+
+#### 1. **Explore**
+- **Description:** The player chooses a biome/zone to explore via a menu-driven interface.
+- **Technical:** Triggers the `EncounterTableService` to roll for an encounter based on area weights.
+- **Gameplay Rationale:** Encourages risk/reward choices—harder zones yield better rewards.
+- **Example:** Player selects "Crystal Glade"; the game rolls for a random encounter.
+
+#### 2. **Encounter**
+- **Description:** The system determines if the player finds a battle, resource, or story event.
+- **Randomness:** Weighted random selection from the encounter table; some events are scripted.
+- **Technical:** Calls `EncounterGenerationService` to generate enemies or events.
+- **Example:** Player triggers a battle with 2 Warrior Orblings and 1 Mage Orbling.
+
+#### 3. **Battle**
+- **Description:** Classic 3v3 turn-based combat. Players select actions for each Orbling.
+- **Player Choice:** Attack, defend, use skills, or enable Auto-Battle.
+- **Technical:** `BattleStateService` manages state; `ActionExecutionService` resolves actions.
+- **Gameplay Rationale:** Strategic depth via party composition and skill timing.
+- **Example:** Player's Archer uses a multi-hit skill to finish off an enemy Mage.
+
+#### 4. **Rewards: XP, RP, Materials**
+- **Description:** After battle, the player receives experience (XP), role points (RP), and crafting materials.
+- **Technical:** `BattleOutcomeService` distributes rewards; materials are added to inventory.
+- **Gameplay Rationale:** Every battle meaningfully advances progression and crafting.
+- **Example:** All party Orblings gain 50 XP, 10 RP, and the player receives a "Chipped Blade Fragment."
+
+#### 5. **Train & Level Up**
+- **Description:** Orblings level up, increasing base stats and unlocking new skills via Role Cores.
+- **Player Choice:** Assign RP to unlock skills; decide which Orblings to focus on.
+- **Technical:** `OrblingStatEngine` recalculates stats; skill unlocks update state.
+- **Example:** Player spends RP to unlock "Battle Roar" on their Warrior's Role Core.
+
+#### 6. **Craft Role Cores**
+- **Description:** Use materials to craft or upgrade Role Cores, unlocking new roles and skill trees.
+- **Player Choice:** Decide which Role Core to craft based on party needs and available materials.
+- **Technical:** `PlayerInventoryManager` checks materials; crafting updates inventory and unlocks new roles.
+- **Example:** Player crafts a "Mage Core" using a "Charged Crystal Shard."
+
+#### 7. **Synthesize (Breed) Orblings**
+- **Description:** Breed two Orblings to create a new Orbling with inherited stats and potentials.
+- **Player Choice:** Select parents for optimal stat inheritance; plan for future generations.
+- **Technical:** `SynthesisService` calculates offspring stats and adds the new Orbling to the party or storage.
+- **Example:** Player breeds a high-HP Knight with a high-SPD Archer, producing an Orbling with balanced growth.
+
+### Player Choice & Randomness
+- **Player Choice:** Present at every stage—exploration path, party composition, skill unlocks, crafting, and breeding.
+- **Randomness:** Encounter generation and material drops are weighted random, but all progression (XP, RP, stat growth) is deterministic and visible.
+- **Gameplay Rationale:** Balances strategic planning with the excitement of discovery.
 
 ---
 
