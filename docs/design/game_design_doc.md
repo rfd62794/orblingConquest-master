@@ -288,28 +288,51 @@ Orblings are the core creature units of the game, each with unique base stats an
 - **Replayability:** Breeding and crafting enable deep party building and experimentation.
 
 ### 4.3 Synthesis (Breeding)
-- **Purpose:** Create new Orblings with inherited stats and potentials.
-- **Mechanics:**
-    - Select two parent Orblings.
-    - Offspring inherits averaged (or weighted) stat potentials.
-    - Visible, deterministic growth—no hidden IVs.
-    - Breeding logic extensible for future generational traits.
-- **Service:** `SynthesisService` manages breeding and stat inheritance.
 
-### 4.4 Crafting
-- **Role Cores:** Crafted from enemy drops and materials.
-- **Recipes:** Unlocked by progression, found in world, or dropped by enemies.
-- **Crafting UI:** Menu-driven, with clear requirements and feedback.
-- **Inventory:** Managed by `PlayerInventoryManager`.
+Synthesis (breeding) lets players create new Orblings by combining two parents. Offspring inherit a blend of stats and, potentially, Role Core affinities or unique traits. The algorithm is deterministic with visible outcomes, supporting player agency and long-term planning.
 
-### 4.5 Progression & Stat Growth
+#### Breeding Process
+- **Selection:** Player chooses two parent Orblings from their collection.
+- **Preview:** The game previews the offspring’s base stats, growth rates, and potential Role Core affinities before confirmation.
+- **Confirmation:** Player confirms the synthesis; the new Orbling is added to the party or storage.
+
+#### Inheritance Algorithm
+- **Stats:** Offspring stats are calculated as the average or weighted average of parent stats, with minor (optional) random variation for replayability.
+- **Growth Rates:** Each stat’s growth rate is inherited similarly, supporting multi-generational planning.
+- **Role Core Affinity:** Offspring may inherit one parent’s affinity, both, or a hybrid (if supported by future features).
+- **Traits:** Future extensibility allows for rare traits or mutations to appear based on parent combinations.
+
+| Parent A     | Parent B     | Offspring (Example) |
+|-------------|--------------|---------------------|
+| Sproutling  | Emberkin     | HP: 27, ATK: 14     |
+| Shellmite   | Sproutling   | DEF: 13, SPD: 11    |
+
+**Sample Calculation:**
+- Parent A (Sproutling): HP 30, ATK 12
+- Parent B (Emberkin): HP 24, ATK 16
+- Offspring: HP = (30+24)/2 = 27, ATK = (12+16)/2 = 14
+
+#### Deterministic & Transparent
+- All breeding outcomes are previewed before confirmation—no hidden mechanics.
+- Players can plan for specific stat lines, skill trees, or Role Core synergies across generations.
+- Minor random variation (if enabled) is small and always shown in the preview.
+
+#### Extensibility
+- New traits, rare skills, or mutations can be added to the breeding algorithm in future updates.
+- Hybrid Role Cores or unique visual traits can be layered on for advanced party building.
+
+#### Design Rationale
+- **Player Agency:** All results are visible before confirmation, allowing for strategic breeding.
+- **Replayability:** Multi-generational planning and rare trait hunting support long-term engagement.
+- **Collection:** Synthesis is a core progression system, encouraging experimentation and party optimization.
+
+---
 - **XP:** Earned in battle, levels up Orblings, increases base stats.
 - **RP:** Earned in battle, unlocks skills in Role Core trees.
 - **Skill Trees:** Each Role Core has a unique, linear skill tree (5-7 skills per role).
 - **Stat Calculation:**
     - Base stats + level growth → Role Core modifiers → Final stats.
     - Managed by `OrblingStatEngine` and related services.
-
 ### 4.6 Encounter & Enemy Design
 - **Exploration:** Menu-driven, zone/biome-based.
 - **Encounters:** Random/scripted, leading to battles or resource finds.
