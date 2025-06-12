@@ -236,27 +236,56 @@ graph TD;
 - Modular: All core logic is decoupled from UI, enabling easy feature growth.
 
 ### 4.2 Orblings & Role Cores
-- **Orbling:** The core unit. Stats: HP, MP, ATK, DEF, MATK, MDEF, SPD.
-- **Potential:** Each Orbling has visible growth potentials (Low/Average/High) for each stat, inherited from parents.
-- **Role Core:** Crafted, equippable item defining an Orbling’s role, stat modifications, and skill tree.
-    - **Stat Modifiers:** Percentage-based, applied after leveling.
-    - **Skill Trees:** Linear, role-specific, unlocked with RP.
 
-**Role Core Stat Modifier Table:**
-| Stat  | Knight | Warrior | Archer | Mage | Cleric |
-|-------|--------|---------|--------|------|--------|
-| HP    | +20%   | +10%    | -10%   | -20% |        |
-| MP    | -10%   | -20%    |        | +20% | +20%   |
-| ATK   |        | +20%    |        | -20% | -20%   |
-| DEF   | +20%   |         | -10%   | -10% |        |
-| MATK  | -20%   | -20%    | -10%   | +20% | +10%   |
-| MDEF  | +10%   | -10%    |        | +10% | +20%   |
-| SPD   | -20%   | -10%    | +20%   |      | -10%   |
+Orblings are the core creature units of the game, each with unique base stats and growth paths. Role Cores are equipable items that define an Orbling’s role, modify its stats, and unlock unique skill trees. The interplay between Orbling genetics, leveling, and Role Core assignment enables deep party customization and progression.
 
-**Team Balance:**
-- **Tank (Knight):** Absorbs damage, protects team.
-- **Striker (Warrior/Archer/Mage):** Deals damage (physical/magical/ranged).
-- **Support (Cleric):** Heals, buffs, and debuffs.
+#### Orbling Stats & Growth
+- **Stats:** HP, MP, ATK, DEF, MATK, MDEF, SPD.
+- **Growth:** Each Orbling has a base stat profile and a deterministic growth rate per level.
+- **Inheritance:** When breeding, offspring inherit a blend of parent stats and may inherit Role Core affinities.
+- **Transparency:** All stat growth and modifiers are visible to the player.
+
+| Orbling        | Base HP | Base ATK | Base DEF | Base SPD | Growth Path  |
+| -------------- | ------- | -------- | -------- | -------- | ------------ |
+| Sproutling     | 30      | 12       | 10       | 14       | Balanced     |
+| Emberkin       | 24      | 16       | 8        | 16       | Aggressive   |
+| Shellmite      | 40      | 10       | 16       | 8        | Defensive    |
+
+**Leveling Example:**
+- Sproutling (Level 5) base HP: 30 + (5 × 4) = 50
+- Emberkin (Level 5) base ATK: 16 + (5 × 3) = 31
+
+#### Role Cores: Assignment & Effects
+- **Role Core:** Equipable item that defines an Orbling’s role (e.g., Warrior, Mage, Healer).
+- **Stat Modifiers:** Each Role Core modifies stats by a set percentage and unlocks a unique skill tree.
+- **Assignment:** Players can freely swap Role Cores outside of battle, customizing party composition and skill access.
+- **Upgrades:** Role Cores can be upgraded via crafting, improving modifiers and unlocking new skills.
+
+| Role Core      | HP Mod | ATK Mod | DEF Mod | SPD Mod | Example Skills         |
+| -------------- | ------ | ------- | ------- | ------- | --------------------- |
+| Warrior Core   | +20%   | +10%    | +10%    | -10%    | Taunt, Power Strike   |
+| Mage Core      | -10%   | +30%    | -10%    | +10%    | Fireball, Mana Burst  |
+| Healer Core    | +10%   | -10%    | +10%    | 0%      | Heal, Cleanse         |
+
+**Equipping & Modifying Role Cores:**
+- Players can equip any Orbling with any Role Core outside of battle.
+- Swapping Role Cores changes available skills and stat modifiers instantly.
+- Upgrading Role Cores unlocks new skills and improves stat bonuses.
+
+#### Stat Calculation Example
+- Sproutling (Level 5) base HP: 30 + (5 × 4) = 50
+- With Warrior Core (+20% HP): 50 × 1.2 = 60 HP
+- Final stats are recalculated on level up, Role Core swap, or breeding.
+
+#### Inheritance & Breeding
+- Offspring receive a blend of both parents’ base stats (e.g., average or weighted average).
+- Some Role Core affinities or skill unlocks may be inherited, supporting multi-generational planning.
+- Stat growth remains deterministic and visible to the player.
+
+#### Design Rationale
+- **Customizability:** Any Orbling can fill any role, supporting diverse strategies.
+- **Transparency:** All stat growth and modifiers are visible and deterministic.
+- **Replayability:** Breeding and crafting enable deep party building and experimentation.
 
 ### 4.3 Synthesis (Breeding)
 - **Purpose:** Create new Orblings with inherited stats and potentials.
