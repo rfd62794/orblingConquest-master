@@ -32,7 +32,7 @@ export interface BattleOutcome {
 
 // --- Zustand Store Definition ---
 export interface BattleState {
-  // --- Extended for robust multi-battle support ---
+  // --- Core battle state only (UI state moved to useBattleUIStateStore) ---
   actionTimeout: NodeJS.Timeout | null;
   gameOverRef: "player_win" | "enemy_win" | null;
 
@@ -46,10 +46,8 @@ export interface BattleState {
   gameOver: "player_win" | "enemy_win" | null;
   battleOutcome: BattleOutcome | null;
   activePlayerOrbling: Orbling | null;
-  selectedTarget: Orbling | null;
-  isTargeting: boolean;
-  showActionButtons: boolean;
-  isProcessingTurn: boolean;
+  // UI state removed: selectedTarget, isTargeting, showActionButtons, isProcessingTurn
+  // TODO: Update all consumers to use useBattleUIStateStore for UI state.
 }
 
 export interface BattleActions {
@@ -96,10 +94,7 @@ const initialBattleState: BattleState = {
   gameOver: null,
   battleOutcome: null,
   activePlayerOrbling: null,
-  selectedTarget: null,
-  isTargeting: false,
-  showActionButtons: false,
-  isProcessingTurn: false,
+  // UI state removed from core state
 };
 
 console.log('[BattleStateService.ts] File evaluated at:', new Date().toLocaleTimeString());
