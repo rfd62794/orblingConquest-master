@@ -23,29 +23,35 @@ class PlayerInventoryManager {
 
     // Materials
     addMaterial(name: string, quantity: number): void {
-        const existingMaterial = this.inventory.materials.find(m => m.name === name);
-        if (existingMaterial) {
-            existingMaterial.quantity += quantity;
+        const idx = this.inventory.materials.findIndex(m => m.name === name);
+        let newMaterials;
+        if (idx !== -1) {
+            newMaterials = this.inventory.materials.map((m, i) =>
+                i === idx ? { ...m, quantity: m.quantity + quantity } : m
+            );
         } else {
-            this.inventory.materials.push({ name, quantity });
+            newMaterials = [...this.inventory.materials, { name, quantity }];
         }
+        this.inventory = { ...this.inventory, materials: newMaterials };
     }
 
     removeMaterial(name: string, quantity: number): boolean {
-        const existingMaterialIndex = this.inventory.materials.findIndex(m => m.name === name);
-        if (existingMaterialIndex === -1) {
-            return false; // Material not found
+        const idx = this.inventory.materials.findIndex(m => m.name === name);
+        if (idx === -1) return false;
+        const material = this.inventory.materials[idx];
+        if (material.quantity < quantity) return false;
+        let newMaterials;
+        if (material.quantity === quantity) {
+            newMaterials = [
+                ...this.inventory.materials.slice(0, idx),
+                ...this.inventory.materials.slice(idx + 1)
+            ];
+        } else {
+            newMaterials = this.inventory.materials.map((m, i) =>
+                i === idx ? { ...m, quantity: m.quantity - quantity } : m
+            );
         }
-
-        const existingMaterial = this.inventory.materials[existingMaterialIndex];
-        if (existingMaterial.quantity < quantity) {
-            return false; // Not enough quantity
-        }
-
-        existingMaterial.quantity -= quantity;
-        if (existingMaterial.quantity === 0) {
-            this.inventory.materials.splice(existingMaterialIndex, 1);
-        }
+        this.inventory = { ...this.inventory, materials: newMaterials };
         return true;
     }
 
@@ -65,29 +71,35 @@ class PlayerInventoryManager {
 
     // Items (assuming items are distinct from materials but managed similarly)
     addItem(name: string, quantity: number): void {
-        const existingItem = this.inventory.items.find(item => item.name === name);
-        if (existingItem) {
-            existingItem.quantity += quantity;
+        const idx = this.inventory.items.findIndex(item => item.name === name);
+        let newItems;
+        if (idx !== -1) {
+            newItems = this.inventory.items.map((item, i) =>
+                i === idx ? { ...item, quantity: item.quantity + quantity } : item
+            );
         } else {
-            this.inventory.items.push({ name, quantity });
+            newItems = [...this.inventory.items, { name, quantity }];
         }
+        this.inventory = { ...this.inventory, items: newItems };
     }
 
     removeItem(name: string, quantity: number): boolean {
-        const existingItemIndex = this.inventory.items.findIndex(item => item.name === name);
-        if (existingItemIndex === -1) {
-            return false; // Item not found
+        const idx = this.inventory.items.findIndex(item => item.name === name);
+        if (idx === -1) return false;
+        const item = this.inventory.items[idx];
+        if (item.quantity < quantity) return false;
+        let newItems;
+        if (item.quantity === quantity) {
+            newItems = [
+                ...this.inventory.items.slice(0, idx),
+                ...this.inventory.items.slice(idx + 1)
+            ];
+        } else {
+            newItems = this.inventory.items.map((itm, i) =>
+                i === idx ? { ...itm, quantity: itm.quantity - quantity } : itm
+            );
         }
-
-        const existingItem = this.inventory.items[existingItemIndex];
-        if (existingItem.quantity < quantity) {
-            return false; // Not enough quantity
-        }
-
-        existingItem.quantity -= quantity;
-        if (existingItem.quantity === 0) {
-            this.inventory.items.splice(existingItemIndex, 1);
-        }
+        this.inventory = { ...this.inventory, items: newItems };
         return true;
     }
 
@@ -107,14 +119,12 @@ class PlayerInventoryManager {
 
     // Gold
     addGold(amount: number): void {
-        this.inventory.gold += amount;
+        this.inventory = { ...this.inventory, gold: this.inventory.gold + amount };
     }
 
     removeGold(amount: number): boolean {
-        if (this.inventory.gold < amount) {
-            return false; // Not enough gold
-        }
-        this.inventory.gold -= amount;
+        if (this.inventory.gold < amount) return false;
+        this.inventory = { ...this.inventory, gold: this.inventory.gold - amount };
         return true;
     }
 
