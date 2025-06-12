@@ -1,49 +1,166 @@
 
-# Orbling Conquest - MVP Game Design Document
+# Orbling Conquest – Game Design Document (2025)
+
+## Table of Contents
+1. Game Overview
+2. Core Gameplay Loop
+3. Technical Architecture & Data Flow
+4. Core Systems & Mechanics
+    - Battle System
+    - Orblings & Role Cores
+    - Synthesis (Breeding)
+    - Crafting
+    - Progression & Stat Growth
+    - Encounter & Enemy Design
+    - Persistent Settings & UI
+5. Extensibility & Future Evolution
+6. World & Lore
+7. MVP Scope
+
+---
 
 ## 1. Game Overview
 
-## 1a. Technical Implementation
+**Title:** Orbling Conquest  
+**Genre:** Turn-Based RPG, Monster-Collecting, Team-Building  
+**Platform:** Web/Desktop (platform-agnostic)  
+**Target Audience:** Fans of classic JRPGs, monster-collecting, and strategic party RPGs
 
-- **Language:** TypeScript (strictly typed)
-- **State Management:** Zustand store (`BattleStateService.ts`) and global persistent settings store (`useSettingsStore.ts`)
-- **Battle Logic:** Encapsulated in `ActionExecutionService.ts`, which manages turn order, attack logic, and state updates via store actions.
-- **Logging:** All significant battle events are logged using the store’s `addLogMessage` action.
-- **Extensibility:** New features (skills, roles, UI components) can be added by expanding the store/actions and service modules.
-- **Structure:** Modular, with clear separation between state, logic, and UI (if implemented).
-- **Persistent Settings:** The Auto-Battle toggle is managed globally via a dedicated settings store, persisted in `localStorage`, and respected by all battles and UI components.
+**Premise:**  
+After a catastrophic crash, the player’s ship becomes the gateway to a natural sanctuary on an uncharted planet. The “Synthesis Lab” within the wreckage becomes the base of operations. Players must research, train, and breed the native Orblings to survive and thrive, progressing through a tight loop of Battle → Train → Breed.
 
-## 1b. Current MVP Progress
+---
 
-- **Battle System:** Fully functional turn-based combat with party management, turn queue, and stat-based action resolution.
-- **State Management:** All Orbling, party, and battle data is managed in a centralized Zustand store.
-- **Action Execution:** Attacks, defending, and HP updates are handled via dedicated service classes and store actions.
-- **Logging:** All major events (attacks, defeats, invalid actions) are logged for player feedback and debugging.
-- **Extensible Architecture:** Codebase is structured for easy addition of new skills, roles, and features.
-- **Type Safety:** All core logic is strictly typed for reliability and maintainability.
+## 2. Core Gameplay Loop
 
-**Terminology Consistency:**
+```mermaid
+graph TD;
+    A[Explore] --> B[Encounter]
+    B --> C[Battle]
+    C --> D[Rewards: XP, RP, Materials]
+    D --> E[Train & Level Up]
+    D --> F[Craft Role Cores]
+    D --> G[Synthesize (Breed) Orblings]
+    E --> A
+    F --> A
+    G --> A
+```
 
-- The document and codebase consistently use the terms:
-  - **Orbling**: The core creature unit, with stats and roles, matching the `Orbling` type/interface in code.
-  - **Role Core**: An equippable item defining an Orbling's role and skill tree, as described in both design and code.
-  - **Battle Actions**: Actions such as attack, defend, and skill use, implemented via the Zustand store and `ActionExecutionService`.
-  - **Battle Log**: All in-game events are logged using the store’s `addLogMessage` function.
+**Loop Explanation:**
+- **Explore:** Menu-driven exploration of biomes/zones, triggering encounters.
+- **Encounter:** Random/scripted events (battles, resources, story).
+- **Battle:** 3v3, turn-based combat with deep party/skill strategy.
+- **Rewards:** XP/RP for progression, materials for crafting, new Orblings.
+- **Train:** Level up Orblings, unlock skills via Role Cores.
+- **Craft:** Build and upgrade Role Cores for new roles and abilities.
+- **Synthesize:** Breed Orblings for improved stats and new potentials.
 
-**Planned/Not Yet Implemented:**
+---
 
-- Breeding and generational progression
-- Advanced skill trees and Role Core crafting
-- Full UI/UX for battle and party management
-- Additional battle mechanics (status effects, buffs/debuffs, etc.)
+## 3. Technical Architecture & Data Flow
 
-### Extensibility & Future Work
+- **Language:** TypeScript (strict)
+- **State Management:** Zustand for all Orbling, party, battle, and settings data. Persistent settings (e.g., Auto-Battle) stored in localStorage.
+- **Battle Logic:** Encapsulated in service classes (e.g., `ActionExecutionService`, `BattleFlowService`).
+- **Orbling Logic:** Managed by dedicated services for stat calculation, synthesis, and role core effects.
+- **Crafting/Progression:** Modular services for inventory, recipes, and stat growth.
+- **UI:** Clean separation of logic and presentation. UI components consume state via hooks/services.
+- **Logging:** All significant events are logged for player feedback and debugging.
 
-- The modular, strictly typed architecture allows:
-  - New skills, roles, and Orbling types to be added with minimal refactoring
-  - Expansion of the battle system (e.g., new action types, advanced AI, multiplayer)
-  - UI/UX enhancements and additional game modes
-- Future work will focus on breeding, deeper progression, and richer battle mechanics.
+**Data Flow Example:**
+- User action (e.g., attack) → Service (e.g., `ActionExecutionService`) → Zustand store update → UI re-renders → Log message generated
+
+---
+
+## 4. Core Systems & Mechanics
+
+### 4.1 Battle System
+- **Format:** Face-to-face, turn-based combat (no grid/positioning).
+- **Party Size:** Up to 3 Orblings per side.
+- **Turn Queue:** Calculated each round by SPD stat, visible to player.
+- **Actions:** Attack, Defend, Skill Use (with MP/RP costs), Pass Turn.
+- **Event Logging:** Every significant event is recorded and shown in the battle log.
+- **Stat Updates:** HP, MP, buffs/debuffs, and status effects are updated in real time.
+- **Game Over:** Win/loss detected by `BattleFlowService`, with rewards/penalties distributed.
+- **Auto-Battle:** Optional, persistent toggle respected by all battle logic.
+
+**Battle System Architecture:**
+- `BattleStateService`: Centralized state for battle data.
+- `ActionExecutionService`: Executes player/enemy actions, applies damage, triggers effects.
+- `BattleFlowService`: Manages turn order, round progression, and end-of-battle logic.
+- `PartyManagementService`: Handles active party selection and validation.
+
+### 4.2 Orblings & Role Cores
+- **Orbling:** The core unit. Stats: HP, MP, ATK, DEF, MATK, MDEF, SPD.
+- **Potential:** Each Orbling has visible growth potentials (Low/Average/High) for each stat, inherited from parents.
+- **Role Core:** Crafted, equippable item defining an Orbling’s role, stat modifications, and skill tree.
+    - **Stat Modifiers:** Percentage-based, applied after leveling.
+    - **Skill Trees:** Linear, role-specific, unlocked with RP.
+
+**Role Core Stat Modifier Table:**
+| Stat  | Knight | Warrior | Archer | Mage | Cleric |
+|-------|--------|---------|--------|------|--------|
+| HP    | +20%   | +10%    | -10%   | -20% |        |
+| MP    | -10%   | -20%    |        | +20% | +20%   |
+| ATK   |        | +20%    |        | -20% | -20%   |
+| DEF   | +20%   |         | -10%   | -10% |        |
+| MATK  | -20%   | -20%    | -10%   | +20% | +10%   |
+| MDEF  | +10%   | -10%    |        | +10% | +20%   |
+| SPD   | -20%   | -10%    | +20%   |      | -10%   |
+
+**Team Balance:**
+- **Tank (Knight):** Absorbs damage, protects team.
+- **Striker (Warrior/Archer/Mage):** Deals damage (physical/magical/ranged).
+- **Support (Cleric):** Heals, buffs, and debuffs.
+
+### 4.3 Synthesis (Breeding)
+- **Purpose:** Create new Orblings with inherited stats and potentials.
+- **Mechanics:**
+    - Select two parent Orblings.
+    - Offspring inherits averaged (or weighted) stat potentials.
+    - Visible, deterministic growth—no hidden IVs.
+    - Breeding logic extensible for future generational traits.
+- **Service:** `SynthesisService` manages breeding and stat inheritance.
+
+### 4.4 Crafting
+- **Role Cores:** Crafted from enemy drops and materials.
+- **Recipes:** Unlocked by progression, found in world, or dropped by enemies.
+- **Crafting UI:** Menu-driven, with clear requirements and feedback.
+- **Inventory:** Managed by `PlayerInventoryManager`.
+
+### 4.5 Progression & Stat Growth
+- **XP:** Earned in battle, levels up Orblings, increases base stats.
+- **RP:** Earned in battle, unlocks skills in Role Core trees.
+- **Skill Trees:** Each Role Core has a unique, linear skill tree (5-7 skills per role).
+- **Stat Calculation:**
+    - Base stats + level growth → Role Core modifiers → Final stats.
+    - Managed by `OrblingStatEngine` and related services.
+
+### 4.6 Encounter & Enemy Design
+- **Exploration:** Menu-driven, zone/biome-based.
+- **Encounters:** Random/scripted, leading to battles or resource finds.
+- **Enemy Orblings:** Mirror player roles for asset reuse and intuitive design.
+- **Drops:** Enemies drop materials for crafting Role Cores.
+- **Encounter Tables:** Weighted random selection for variety; managed by `EncounterTableService`.
+
+### 4.7 Persistent Settings & UI
+- **Auto-Battle Toggle:** Global, persistent (localStorage), accessible from all major screens.
+- **UI/UX:** Clean, modular, and extensible. UI components consume state via hooks/services.
+- **Battle Log:** All major events are logged and displayed.
+- **Settings Store:** Managed by `useSettingsStore` (Zustand).
+
+---
+
+## 5. Extensibility & Future Evolution
+- **Modular Architecture:** New skills, roles, Orbling types, and mechanics can be added with minimal refactoring.
+- **Service-Oriented:** Core logic is encapsulated in services for easy testing and extension.
+- **Planned Features:**
+    - Advanced breeding and generational progression
+    - Expanded skill trees and crafting
+    - Status effects, buffs/debuffs
+    - Multiplayer and advanced AI
+    - Richer world and story events
+- **UI/UX:** Designed for future expansion, including mobile, multiplayer, and advanced management features.
 
 ---
 
