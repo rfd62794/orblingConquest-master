@@ -319,7 +319,7 @@ export function useBattleLogic() {
         }
         battleStore.setIsProcessingTurn(false); 
         console.log("[BattleLogic] Main Turn Effect: Released lock (AI/Auto-battle turn completed).");
-      }, actor.isPlayer ? AUTO_BATTLE_ACTION_DELAY : ENEMY_ACTION_DELAY);
+      }, actor.isPlayer ? AUTO_BATTLE_ACTION_DELAY : ENEMY_ACTION_DELAY));
     }
   }, [currentActorId, isProcessingTurn, useBattleStateStore.getState().gameOver, playerParty, enemyParty, turnQueue, roundCount, showActionButtons, useSettingsStore.getState().isAutoBattleEnabled, battleSessionId, actionTimeout, useBattleStateStore.getState().gameOver]);
 
