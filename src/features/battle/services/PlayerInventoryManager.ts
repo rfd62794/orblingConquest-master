@@ -14,10 +14,39 @@ class PlayerInventoryManager {
         items: [],
         gold: 0,
     };
+    private static STORAGE_KEY = 'player_inventory';
 
     constructor(initialState?: InventoryState) {
         if (initialState) {
             this.inventory = initialState;
+        } else {
+            this.loadFromStorage();
+        }
+    }
+
+    /**
+     * Save the current inventory state to localStorage
+     */
+    saveToStorage(): void {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(PlayerInventoryManager.STORAGE_KEY, JSON.stringify(this.inventory));
+        }
+    }
+
+    /**
+     * Load the inventory state from localStorage, if present
+     */
+    loadFromStorage(): void {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            const data = window.localStorage.getItem(PlayerInventoryManager.STORAGE_KEY);
+            if (data) {
+                try {
+                    this.inventory = JSON.parse(data);
+                } catch {
+                    // Fallback to default inventory if parse fails
+                    this.inventory = { materials: [], items: [], gold: 0 };
+                }
+            }
         }
     }
 
@@ -33,6 +62,7 @@ class PlayerInventoryManager {
             newMaterials = [...this.inventory.materials, { name, quantity }];
         }
         this.inventory = { ...this.inventory, materials: newMaterials };
+        this.saveToStorage();
     }
 
     removeMaterial(name: string, quantity: number): boolean {
@@ -52,6 +82,7 @@ class PlayerInventoryManager {
             );
         }
         this.inventory = { ...this.inventory, materials: newMaterials };
+        this.saveToStorage();
         return true;
     }
 
@@ -81,6 +112,7 @@ class PlayerInventoryManager {
             newItems = [...this.inventory.items, { name, quantity }];
         }
         this.inventory = { ...this.inventory, items: newItems };
+        this.saveToStorage();
     }
 
     removeItem(name: string, quantity: number): boolean {
@@ -100,6 +132,7 @@ class PlayerInventoryManager {
             );
         }
         this.inventory = { ...this.inventory, items: newItems };
+        this.saveToStorage();
         return true;
     }
 
@@ -120,11 +153,13 @@ class PlayerInventoryManager {
     // Gold
     addGold(amount: number): void {
         this.inventory = { ...this.inventory, gold: this.inventory.gold + amount };
+        this.saveToStorage();
     }
 
     removeGold(amount: number): boolean {
         if (this.inventory.gold < amount) return false;
         this.inventory = { ...this.inventory, gold: this.inventory.gold - amount };
+        this.saveToStorage();
         return true;
     }
 
