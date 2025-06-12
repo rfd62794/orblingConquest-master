@@ -304,7 +304,7 @@ export function useBattleLogic() {
 
       battleStore.addLogMessage(`${actor.name} is preparing their move...`);
       
-      actionTimeout = setTimeout(() => {
+      battleStore.setActionTimeout(setTimeout(() => {
         console.log(`[BattleLogic] Timeout: AI/Auto-battle action for ${actor.name}`);
         const latestStateForAI = useBattleStateStore.getState(); // Fetch fresh state for AI action
         // Ensure actor still exists and is valid before processing AI turn
