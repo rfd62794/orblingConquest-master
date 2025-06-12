@@ -100,16 +100,77 @@ graph TD;
 
 ## 3. Technical Architecture & Data Flow
 
-- **Language:** TypeScript (strict)
-- **State Management:** Zustand for all Orbling, party, battle, and settings data. Persistent settings (e.g., Auto-Battle) stored in localStorage.
-- **Battle Logic:** Encapsulated in service classes (e.g., `ActionExecutionService`, `BattleFlowService`).
-- **Orbling Logic:** Managed by dedicated services for stat calculation, synthesis, and role core effects.
-- **Crafting/Progression:** Modular services for inventory, recipes, and stat growth.
-- **UI:** Clean separation of logic and presentation. UI components consume state via hooks/services.
-- **Logging:** All significant events are logged for player feedback and debugging.
+Orbling Conquest is architected for modularity, extensibility, and maintainability. The core is a set of service classes and Zustand-powered stores, with a clear separation between UI, state, and business logic.
 
-**Data Flow Example:**
-- User action (e.g., attack) → Service (e.g., `ActionExecutionService`) → Zustand store update → UI re-renders → Log message generated
+### Architecture Overview
+
+```mermaid
+graph TD;
+    UI[UI Components]
+    Service[Service Classes]
+    Store[Zustand Store]
+    Storage[localStorage]
+
+    UI -- dispatches actions --> Service
+    Service -- updates --> Store
+    Store -- triggers --> UI
+    Service -- reads/writes --> Storage
+    UI -- reads --> Store
+```
+
+- **UI Components:** React components for battle, party, menus, etc.
+- **Service Classes:** Handle business logic (battle, party, synthesis, crafting, etc.).
+- **Zustand Store:** Central state management for battle, party, settings, etc.
+- **localStorage:** Persists global settings and progress.
+
+### Data Flow Example: Player Attacks
+
+1. **Player clicks "Attack" in UI.**
+2. UI dispatches an action to `ActionExecutionService`.
+3. `ActionExecutionService` calculates damage, updates Orbling HP, and logs the event.
+4. Service updates the Zustand battle store.
+5. Store triggers a re-render in the UI, showing new HP and log.
+
+#### Mermaid Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    participant Player
+    participant UI
+    participant ActionService as ActionExecutionService
+    participant Store as Zustand Store
+    participant Log as Battle Log
+
+    Player->>UI: Clicks "Attack"
+    UI->>ActionService: dispatchAttack(attacker, target)
+    ActionService->>Store: updateOrblingHpInParty()
+    ActionService->>Log: addLogMessage()
+    Store-->>UI: triggers re-render (new HP)
+    Log-->>UI: triggers re-render (new log)
+```
+
+### Why Zustand & Service Classes?
+
+- **Zustand:** Lightweight, unopinionated, and easy to persist/restore state.
+- **Service Classes:** Encapsulate business logic, making it easy to test, extend, and maintain.
+- **Separation of Concerns:** UI only handles display/input; services handle logic; store manages state.
+- **Extensibility:** New features (e.g., status effects, advanced breeding) can be added as new services or store slices without refactoring the UI.
+
+### Key Service Classes
+
+- `BattleStateService`: Manages battle state, turn order, and round progression.
+- `ActionExecutionService`: Executes battle actions, calculates outcomes.
+- `PartyManagementService`: Handles party composition and validation.
+- `SynthesisService`: Manages Orbling breeding and inheritance.
+- `EncounterGenerationService`: Creates random encounters and enemy parties.
+- `PlayerInventoryManager`: Handles materials, crafting, and inventory.
+
+### Technical & Gameplay Rationale
+
+- **Modularity:** Each system is isolated, so features can be added or replaced independently.
+- **Testability:** Service logic can be unit tested without UI or persistent state.
+- **Performance:** Zustand enables fast, selective updates for large state trees.
+- **Player Experience:** Fast, reliable UI updates and persistent progress.
 
 ---
 
