@@ -1,6 +1,6 @@
 // src/services/PlayerInventoryManager.ts
 
-import { PlayerMaterial, PlayerItem } from '../types/Inventory'; // Assuming you have these types defined
+import { PlayerMaterial, PlayerItem } from '../types/PlayerInventory'; // Assuming you have these types defined
 
 interface InventoryState {
     materials: PlayerMaterial[];
