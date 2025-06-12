@@ -177,20 +177,63 @@ sequenceDiagram
 ## 4. Core Systems & Mechanics
 
 ### 4.1 Battle System
-- **Format:** Face-to-face, turn-based combat (no grid/positioning).
-- **Party Size:** Up to 3 Orblings per side.
-- **Turn Queue:** Calculated each round by SPD stat, visible to player.
-- **Actions:** Attack, Defend, Skill Use (with MP/RP costs), Pass Turn.
-- **Event Logging:** Every significant event is recorded and shown in the battle log.
-- **Stat Updates:** HP, MP, buffs/debuffs, and status effects are updated in real time.
-- **Game Over:** Win/loss detected by `BattleFlowService`, with rewards/penalties distributed.
-- **Auto-Battle:** Optional, persistent toggle respected by all battle logic.
 
-**Battle System Architecture:**
-- `BattleStateService`: Centralized state for battle data.
-- `ActionExecutionService`: Executes player/enemy actions, applies damage, triggers effects.
-- `BattleFlowService`: Manages turn order, round progression, and end-of-battle logic.
-- `PartyManagementService`: Handles active party selection and validation.
+The battle system is a strategic, turn-based 3v3 format inspired by classic RPGs. Each Orbling and enemy acts according to a dynamic speed-based queue. The system supports a wide range of actions (attack, defend, skill use, pass, auto-battle) and is designed for future extensibility (status effects, new actions, advanced AI, etc.).
+
+#### Battle Flow Overview
+
+```mermaid
+graph TD;
+    Start[Battle Start] --> Queue[Calculate Turn Queue]
+    Queue --> Turn[Active Orbling's Turn]
+    Turn -->|Player| PlayerAction[Player Selects Action]
+    Turn -->|Enemy| EnemyAI[Enemy AI Selects Action]
+    PlayerAction --> Resolve[Action Resolution]
+    EnemyAI --> Resolve
+    Resolve --> Update[Update State & Log]
+    Update --> Check[Check Victory/Defeat]
+    Check -->|Battle Over| End[Battle End]
+    Check -->|Continue| Queue
+```
+
+#### Detailed Flow
+- **Turn Queue:** Built at battle start and updated each round by Orbling/enemy speed stats. The fastest acts first.
+- **Player Turn:** UI enables action selection (attack, defend, skill, pass, auto-battle). Action is dispatched to `ActionExecutionService`.
+- **Enemy Turn:** AI logic (expandable) selects an action; dispatched to the same service.
+- **Action Resolution:**
+    - `ActionExecutionService` retrieves the latest stats (via `OrblingStatEngine`), calculates effects (damage, healing, buffs, etc.), updates HP/status, and logs the outcome.
+    - State is updated in the battle store; log is appended.
+- **Victory/Defeat:** After each action, `BattleFlowService` checks if all enemies or all player Orblings are defeated. If so, battle ends and rewards are distributed.
+
+#### Technical Breakdown
+- `BattleFlowService`: Orchestrates turn queue, round progression, and win/loss conditions.
+- `ActionExecutionService`: Resolves all battle actions and updates state/logs.
+- `BattleStateService`: Zustand store holding all battle data (party states, queue, logs, etc.).
+- `OrblingStatEngine`: Computes live stats for all Orblings factoring in Role Cores and status.
+
+#### Sample Turn Walkthrough
+1. **Turn Queue:** `[PlayerOrblingA, EnemyB, PlayerOrblingC, EnemyA, ...]`
+2. **Active Orbling:** `PlayerOrblingA` (player's turn)
+3. **Player Action:** Player selects "Attack" targeting `EnemyB`.
+4. **Action Execution:**
+    - `ActionExecutionService` calculates damage: 24 HP.
+    - `EnemyB` HP reduced from 60 → 36.
+    - Log: `"PlayerOrblingA attacks EnemyB for 24 damage!"`
+    - Victory check: not triggered.
+5. **Next Turn:** `EnemyB` becomes active; AI selects "Defend."
+6. **Action Execution:**
+    - `ActionExecutionService` applies defense buff.
+    - Log: `"EnemyB defends, raising defense for 1 turn!"`
+
+#### Event Logging & UI Feedback
+- Every action, damage, status effect, and turn transition is logged for transparency and debugging.
+- Logs are displayed in the UI and persisted in the battle store for review and analytics.
+
+#### Extensibility
+- New actions: Add methods to `ActionExecutionService` and update UI.
+- Status effects: Layered via service logic and new state fields.
+- Advanced AI: Plug in new logic modules for enemy behavior.
+- Modular: All core logic is decoupled from UI, enabling easy feature growth.
 
 ### 4.2 Orblings & Role Cores
 - **Orbling:** The core unit. Stats: HP, MP, ATK, DEF, MATK, MDEF, SPD.
