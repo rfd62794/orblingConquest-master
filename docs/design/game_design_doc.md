@@ -213,50 +213,32 @@ graph TD;
 1. **Turn Queue:** `[PlayerOrblingA, EnemyB, PlayerOrblingC, EnemyA, ...]`
 2. **Active Orbling:** `PlayerOrblingA` (player's turn)
 3. **Player Action:** Player selects "Attack" targeting `EnemyB`.
-4. **Action Execution:**
-    - `ActionExecutionService` calculates damage: 24 HP.
-    - `EnemyB` HP reduced from 60 → 36.
-    - Log: `"PlayerOrblingA attacks EnemyB for 24 damage!"`
-    - Victory check: not triggered.
-5. **Next Turn:** `EnemyB` becomes active; AI selects "Defend."
-6. **Action Execution:**
-    - `ActionExecutionService` applies defense buff.
-    - Log: `"EnemyB defends, raising defense for 1 turn!"`
 
-#### Event Logging & UI Feedback
-- Every action, damage, status effect, and turn transition is logged for transparency and debugging.
-- Logs are displayed in the UI and persisted in the battle store for review and analytics.
+- **Orblings:** Each has base stats, level, and growth rates.
+- **Stat Growth:** Deterministic, visible progression per Orbling.
+- **Inheritance:** Breeding blends parent stats and affinities.
 
-#### Extensibility
-- New actions: Add methods to `ActionExecutionService` and update UI.
-- Status effects: Layered via service logic and new state fields.
-- Advanced AI: Plug in new logic modules for enemy behavior.
-- Modular: All core logic is decoupled from UI, enabling easy feature growth.
+#### Role Core Mechanics
 
-### 4.2 Orblings & Role Cores
+- **Role Cores:** Equipable items that modify stats and unlock skill trees.
+- **Stat Modifiers:** Each Role Core modifies stats by a set percentage.
+- **Assignment:** Players can freely swap Role Cores outside of battle.
+- **Skill Trees:** Each Role Core unlocks a unique skill tree.
+- **Design Rationale:** Emphasizes transparency, customizability, and replayability.
 
-Orblings are the core creature units of the game, each with unique base stats and growth paths. Role Cores are equipable items that define an Orbling’s role, modify its stats, and unlock unique skill trees. The interplay between Orbling genetics, leveling, and Role Core assignment enables deep party customization and progression.
+#### Orbling and Role Core Examples
 
-#### Orbling Stats & Growth
-- **Stats:** HP, MP, ATK, DEF, MATK, MDEF, SPD.
-- **Growth:** Each Orbling has a base stat profile and a deterministic growth rate per level.
-- **Inheritance:** When breeding, offspring inherit a blend of parent stats and may inherit Role Core affinities.
-- **Transparency:** All stat growth and modifiers are visible to the player.
+| Orbling      | Base HP | ATK | DEF | SPD | Growth Path      |
+|--------------|--------|-----|-----|-----|------------------|
+| Sproutling   | 30     | 12  | 10  | 14  | Balanced         |
+| Emberkin     | 24     | 16  | 8   | 16  | Striker          |
+| Shellmite    | 40     | 10  | 16  | 8   | Tank             |
 
-| Orbling        | Base HP | Base ATK | Base DEF | Base SPD | Growth Path  |
-| -------------- | ------- | -------- | -------- | -------- | ------------ |
-| Sproutling     | 30      | 12       | 10       | 14       | Balanced     |
-| Emberkin       | 24      | 16       | 8        | 16       | Aggressive   |
-| Shellmite      | 40      | 10       | 16       | 8        | Defensive    |
-
-**Leveling Example:**
-- Sproutling (Level 5) base HP: 30 + (5 × 4) = 50
-- Emberkin (Level 5) base ATK: 16 + (5 × 3) = 31
-
-#### Role Cores: Assignment & Effects
-- **Role Core:** Equipable item that defines an Orbling’s role (e.g., Warrior, Mage, Healer).
-- **Stat Modifiers:** Each Role Core modifies stats by a set percentage and unlocks a unique skill tree.
-- **Assignment:** Players can freely swap Role Cores outside of battle, customizing party composition and skill access.
+| Role Core    | Stat Modifiers      | Example Skills         |
+|--------------|--------------------|------------------------|
+| Warrior      | +ATK, +DEF         | Power Slash, Guard     |
+| Mage         | +ATK, +SPD         | Firebolt, Quick Cast   |
+| Healer       | +DEF, +SPD         | Heal, Barrier          |
 - **Upgrades:** Role Cores can be upgraded via crafting, improving modifiers and unlocking new skills.
 
 | Role Core      | HP Mod | ATK Mod | DEF Mod | SPD Mod | Example Skills         |
