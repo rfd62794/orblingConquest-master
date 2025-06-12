@@ -58,9 +58,10 @@ export function useBattleLogic() {
     // --- Confirmation Step 1: Clear all timeouts and refs ---
     if (actionTimeout) {
       clearTimeout(actionTimeout);
-      clearActionTimeout();
+      clearActionTimeout(); // Always clear from store
       console.log('[resetBattleLogic] Cleared actionTimeoutRef');
     } else {
+      clearActionTimeout(); // Defensive: always clear from store
       console.log('[resetBattleLogic] No actionTimeoutRef to clear');
     }
     setGameOverRef(null);
@@ -117,11 +118,13 @@ export function useBattleLogic() {
   const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
 
   // Cleanup timeout on unmount
+  // Cleanup timeout on unmount (robust timeout cleanup)
   useEffect(() => {
     return () => {
       if (actionTimeout) clearTimeout(actionTimeout);
+      clearActionTimeout(); // Always clear from store
     };
-  }, [actionTimeout, battleSessionId]);
+  }, [actionTimeout, clearActionTimeout, battleSessionId]);
 
   const initializeBattleWrapper = useCallback((): boolean => {
     console.log("[useBattleLogic] initializeBattleWrapper called.");
@@ -298,34 +301,6 @@ export function useBattleLogic() {
       if (currentBattleStateFromStore.isTargeting !== false) battleStore.setIsTargeting(false);
       // For AI/auto-battle, activePlayerOrbling is usually null during the AI's "thinking"
       const expectedActiveOrblingForAI: Orbling | null = null;
-      if (currentBattleStateFromStore.activePlayerOrbling !== null) {
-          battleStore.setActivePlayerOrbling(null);
-      }
-
-      battleStore.addLogMessage(`${actor.name} is preparing their move...`);
-      
-      battleStore.setActionTimeout(setTimeout(() => {
-        console.log(`[BattleLogic] Timeout: AI/Auto-battle action for ${actor.name}`);
-        const latestStateForAI = useBattleStateStore.getState(); // Fetch fresh state for AI action
-        // Ensure actor still exists and is valid before processing AI turn
-        const currentActorForAI = [...latestStateForAI.playerParty, ...latestStateForAI.enemyParty].find(o => o.id === actor.id);
-
-        if (currentActorForAI && currentActorForAI.currentHp > 0 && !gameOverRef) {
-          aiControllerService.processAITurn(currentActorForAI, latestStateForAI.playerParty, latestStateForAI.enemyParty);
-          if (!gameOverRef) battleFlowService.advanceTurn();
-        } else {
-          console.log(`[BattleLogic] Timeout: Action for ${actor.name} aborted (actor defeated or game over).`);
-           if (!gameOverRef) battleFlowService.advanceTurn(); // Still advance if game not over
-        }
-        battleStore.setIsProcessingTurn(false); 
-        console.log("[BattleLogic] Main Turn Effect: Released lock (AI/Auto-battle turn completed).");
-      }, actor.isPlayer ? AUTO_BATTLE_ACTION_DELAY : ENEMY_ACTION_DELAY));
-    }
-  }, [currentActorId, isProcessingTurn, useBattleStateStore.getState().gameOver, playerParty, enemyParty, turnQueue, roundCount, showActionButtons, useSettingsStore.getState().isAutoBattleEnabled, battleSessionId, actionTimeout, useBattleStateStore.getState().gameOver]);
-
-  const onDefendClick = useCallback(() => {
-    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
-    const currentStoreState = useBattleStateStore.getState();
     if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
     battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
@@ -378,11 +353,14 @@ export function useBattleLogic() {
     if (currentStoreState.showActionButtons) battleStore.setShowActionButtons(false);
     battleStore.setIsTargeting(false);
     
-    battleStore.setActionTimeout(setTimeout(() => {
+    // Store timeout in Zustand for robust cleanup
+    const timeoutId = setTimeout(() => {
       actionExecutionService.performAttackLogic(currentActivePlayerOrbling, target); // Services use their own getState/actions
       if (!gameOverRef) battleFlowService.advanceTurn();
       battleStore.setIsProcessingTurn(false); 
-    }, PLAYER_ACTION_DELAY));
+      clearActionTimeout(); // Always clear from store after execution
+    }, PLAYER_ACTION_DELAY);
+    battleStore.setActionTimeout(timeoutId); // Store in Zustand
 
   }, [battleStore, actionExecutionService, battleFlowService]); // Minimal deps
   
