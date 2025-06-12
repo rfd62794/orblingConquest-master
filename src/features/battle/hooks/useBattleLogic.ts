@@ -378,11 +378,11 @@ export function useBattleLogic() {
     if (currentStoreState.showActionButtons) battleStore.setShowActionButtons(false);
     battleStore.setIsTargeting(false);
     
-    actionTimeout = setTimeout(() => {
+    battleStore.setActionTimeout(setTimeout(() => {
       actionExecutionService.performAttackLogic(currentActivePlayerOrbling, target); // Services use their own getState/actions
       if (!gameOverRef) battleFlowService.advanceTurn();
       battleStore.setIsProcessingTurn(false); 
-    }, PLAYER_ACTION_DELAY);
+    }, PLAYER_ACTION_DELAY));
 
   }, [battleStore, actionExecutionService, battleFlowService]); // Minimal deps
   
