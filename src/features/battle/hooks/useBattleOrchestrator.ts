@@ -19,7 +19,7 @@ import { useSettingsStore } from "@/features/settings/useSettingsStore";
 
 export type { Orbling, BattleOutcome };
 
-export function useBattleLogic() {
+export function useBattleOrchestrator() {
   const gameDataContext = useGameData();
   const { gameData, updateOrblingName: updateContextOrblingName, isGameLoaded } = gameDataContext;
   const { playerOrblings: contextPlayerOrblings } = gameData;
@@ -454,7 +454,13 @@ useEffect(() => { // mainTurnProcessingEffect
   advanceTurn, initiateAutoBattleAction, performEnemyTurn, checkGameOver // Callbacks
 ]);
 
-useEffect(() => { // Sync player orbling names from GameDataContext to battle state
+// Define helper functions outside of the return statement
+const updateOrblingNameInBattle = useCallback((orblingId: number, newName: string) => {
+  updateContextOrblingName(orblingId, newName);
+}, [updateContextOrblingName]);
+
+// Sync player orbling names from GameDataContext to battle state
+useEffect(() => {
   if (!isGameLoaded || !initialBattleSetupDoneRef.current || !battleStore.playerParty.length) return;
   let namesActuallyChanged = false;
   const updatedPlayerPartyData = battleStore.playerParty.map(battleOrbling => {
@@ -465,9 +471,14 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     }
     return battleOrbling;
   });
-  const updateOrblingNameInBattle = useCallback((orblingId: number, newName: string) => {
-    updateContextOrblingName(orblingId, newName);
-  }, [updateContextOrblingName]);
+  
+  // Update player party if names changed
+  if (namesActuallyChanged) {
+    setPlayerParty(updatedPlayerPartyData);
+  }
+}, [isGameLoaded, initialBattleSetupDoneRef, battleStore.playerParty, contextPlayerOrblings, setPlayerParty]);
+
+  // updateOrblingNameInBattle is already defined above
 
   const currentActorForUI = useMemo(() => {
     const storeSnapshot = useBattleStateStore.getState();
