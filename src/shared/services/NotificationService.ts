@@ -41,6 +41,9 @@ type Action =
     }
   | {
       type: ActionType["DISMISS_TOAST"];
+      id: string;
+  };
+
 let count = 0;
 
 function genId() {
@@ -48,4 +51,4 @@ function genId() {
   return count.toString();
 }
 
-type ActionType = typeof
+type ActionType = typeof actionTypes;

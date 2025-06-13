@@ -309,7 +309,8 @@ export function useBattleLogic() {
     battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
     battleFlowService.advanceTurn();
-  }, [battleStore, battleFlowService]);
+  });
+
 
   const onPassTurnClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;

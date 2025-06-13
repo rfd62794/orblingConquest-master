@@ -462,6 +462,9 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     if (contextOrbling && battleOrbling.name !== contextOrbling.name) {
       namesActuallyChanged = true;
       return { ...battleOrbling, name: contextOrbling.name };
+    }
+    return battleOrbling;
+  });
   const updateOrblingNameInBattle = useCallback((orblingId: number, newName: string) => {
     updateContextOrblingName(orblingId, newName);
   }, [updateContextOrblingName]);
