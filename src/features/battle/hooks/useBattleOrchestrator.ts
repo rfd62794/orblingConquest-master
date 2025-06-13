@@ -515,6 +515,6 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     isBattleReady: isBattleFullyLoadedAndActive,
     isProcessingTurn: anyProcessingLockActive,
   };
-// NOTE: All UI state now comes from useBattleUIStateStore. If you add new UI state, add it here and migrate consumers accordingly.
-
 }
+
+// NOTE: All UI state now comes from useBattleUIStateStore. If you add new UI state, add it here and migrate consumers accordingly.

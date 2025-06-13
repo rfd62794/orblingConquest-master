@@ -305,11 +305,27 @@ export function useBattleLogic() {
       if (currentBattleStateFromStore.isTargeting !== false) setIsTargeting(false);
       // For AI/auto-battle, activePlayerOrbling is usually null during the AI's "thinking"
       const expectedActiveOrblingForAI: Orbling | null = null;
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
+      
+      // Process AI turn with a delay
+      const timeoutId = setTimeout(() => {
+        aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
+        if (!gameOverRef) battleFlowService.advanceTurn();
+        setIsProcessingTurn(false);
+        clearActionTimeout();
+      }, AUTO_BATTLE_ACTION_DELAY);
+      setActionTimeout(timeoutId);
+    }
+  }, [currentActorId, isProcessingTurn, gameOverRef, battleFlowService, aiControllerService, isAutoBattleEnabled]);
+  
+  const onDefendClick = useCallback(() => {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    const currentStoreState = useBattleStateStore.getState();
+    const uiState = useBattleUIStateStore.getState();
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || uiState.isTargeting || isAutoBattleEnabled || uiState.isProcessingTurn) return;
     battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
     battleFlowService.advanceTurn();
-  });
+  }, [battleStore, battleFlowService]);
 
 
   const onPassTurnClick = useCallback(() => {
