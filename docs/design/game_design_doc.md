@@ -211,76 +211,22 @@ graph TD;
 
 #### Sample Turn Walkthrough
 1. **Turn Queue:** `[PlayerOrblingA, EnemyB, PlayerOrblingC, EnemyA, ...]`
-2. **Active Orbling:** `PlayerOrblingA` (player's turn)
-3. **Player Action:** Player selects "Attack" targeting `EnemyB`.
-
-- **Orblings:** Each has base stats, level, and growth rates.
-- **Stat Growth:** Deterministic, visible progression per Orbling.
-- **Inheritance:** Breeding blends parent stats and affinities.
-
-#### Role Core Mechanics
-
-- **Role Cores:** Equipable items that modify stats and unlock skill trees.
-- **Stat Modifiers:** Each Role Core modifies stats by a set percentage.
-- **Assignment:** Players can freely swap Role Cores outside of battle.
-- **Skill Trees:** Each Role Core unlocks a unique skill tree.
-- **Design Rationale:** Emphasizes transparency, customizability, and replayability.
-
-#### Orbling and Role Core Examples
-
-| Orbling      | Base HP | ATK | DEF | SPD | Growth Path      |
-|--------------|--------|-----|-----|-----|------------------|
-| Sproutling   | 30     | 12  | 10  | 14  | Balanced         |
-| Emberkin     | 24     | 16  | 8   | 16  | Striker          |
-| Shellmite    | 40     | 10  | 16  | 8   | Tank             |
-
-| Role Core    | Stat Modifiers      | Example Skills         |
-|--------------|--------------------|------------------------|
-| Warrior      | +ATK, +DEF         | Power Slash, Guard     |
-| Mage         | +ATK, +SPD         | Firebolt, Quick Cast   |
-| Healer       | +DEF, +SPD         | Heal, Barrier          |
-- **Upgrades:** Role Cores can be upgraded via crafting, improving modifiers and unlocking new skills.
-
-| Role Core      | HP Mod | ATK Mod | DEF Mod | SPD Mod | Example Skills         |
-| -------------- | ------ | ------- | ------- | ------- | --------------------- |
-| Warrior Core   | +20%   | +10%    | +10%    | -10%    | Taunt, Power Strike   |
-| Mage Core      | -10%   | +30%    | -10%    | +10%    | Fireball, Mana Burst  |
-| Healer Core    | +10%   | -10%    | +10%    | 0%      | Heal, Cleanse         |
-
-**Equipping & Modifying Role Cores:**
-- Players can equip any Orbling with any Role Core outside of battle.
-- Swapping Role Cores changes available skills and stat modifiers instantly.
-- Upgrading Role Cores unlocks new skills and improves stat bonuses.
-
-#### Stat Calculation Example
-- Sproutling (Level 5) base HP: 30 + (5 × 4) = 50
-- With Warrior Core (+20% HP): 50 × 1.2 = 60 HP
-- Final stats are recalculated on level up, Role Core swap, or breeding.
-
-#### Inheritance & Breeding
-- Offspring receive a blend of both parents’ base stats (e.g., average or weighted average).
-- Some Role Core affinities or skill unlocks may be inherited, supporting multi-generational planning.
-- Stat growth remains deterministic and visible to the player.
-
-#### Design Rationale
-- **Customizability:** Any Orbling can fill any role, supporting diverse strategies.
-- **Transparency:** All stat growth and modifiers are visible and deterministic.
-- **Replayability:** Breeding and crafting enable deep party building and experimentation.
-
 ### 4.3 Synthesis (Breeding)
 
-Synthesis (breeding) lets players create new Orblings by combining two parents. Offspring inherit a blend of stats and, potentially, Role Core affinities or unique traits. The algorithm is deterministic with visible outcomes, supporting player agency and long-term planning.
+Synthesis, or breeding, allows players to create new Orblings by combining two parents. The offspring inherit a blend of stats and, potentially, Role Core affinities or unique traits. The algorithm is deterministic with visible outcomes, supporting player agency and long-term planning.
 
 #### Breeding Process
-- **Selection:** Player chooses two parent Orblings from their collection.
-- **Preview:** The game previews the offspring’s base stats, growth rates, and potential Role Core affinities before confirmation.
-- **Confirmation:** Player confirms the synthesis; the new Orbling is added to the party or storage.
+
+1. **Selection:** The player chooses two parent Orblings from their collection.
+2. **Preview:** The game previews the offspring's base stats, growth rates, and potential Role Core affinities before confirmation.
+3. **Confirmation:** The player confirms the synthesis; the new Orbling is added to the party or storage.
 
 #### Inheritance Algorithm
-- **Stats:** Offspring stats are calculated as the average or weighted average of parent stats, with minor (optional) random variation for replayability.
-- **Growth Rates:** Each stat’s growth rate is inherited similarly, supporting multi-generational planning.
-- **Role Core Affinity:** Offspring may inherit one parent’s affinity, both, or a hybrid (if supported by future features).
-- **Traits:** Future extensibility allows for rare traits or mutations to appear based on parent combinations.
+
+* **Stats:** Offspring stats are calculated as the average or weighted average of parent stats, with minor (optional) random variation for replayability.
+* **Growth Rates:** Each stat's growth rate is inherited similarly, supporting multi-generational planning.
+* **Role Core Affinity:** Offspring may inherit one parent's affinity, both, or a hybrid (if supported by future features).
+* **Traits:** Future extensibility allows for rare traits or mutations to appear based on parent combinations.
 
 | Parent A     | Parent B     | Offspring (Example) |
 |-------------|--------------|---------------------|
