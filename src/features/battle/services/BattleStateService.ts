@@ -122,17 +122,13 @@ export const useBattleStateStore = create<FullBattleStore>((set, get) => ({
   setCurrentTurnIndex: (index) => set({ currentTurnIndex: index }),
   setCurrentActorId: (actorId) => set({ currentActorId: actorId }),
   setRoundCount: (count) => set({ roundCount: count }),
-  setGameOver: (outcome) => set({ gameOver: outcome, currentActorId: null, isProcessingTurn: false }),
+  setGameOver: (outcome) => set({ gameOver: outcome, currentActorId: null }),
   setBattleOutcome: (outcome) => set({ battleOutcome: outcome }),
   setActivePlayerOrbling: (orbling) => set({ activePlayerOrbling: orbling }),
-  setSelectedTarget: (orbling) => set({ selectedTarget: orbling }),
-  setIsTargeting: (targeting) => set({ isTargeting: targeting }),
-  setShowActionButtons: (show) => set({ showActionButtons: show }),
-  setIsProcessingTurn: (processing) => {
-    // DIAGNOSTIC: Log every call with stack trace
-    console.log('[DIAGNOSE setIsProcessingTurn]', processing, new Error().stack);
-    set({ isProcessingTurn: processing });
-  },
+  // UI state moved to BattleUIStateStore
+  // UI state moved to BattleUIStateStore
+  // UI state moved to BattleUIStateStore
+  // UI state moved to BattleUIStateStore
   initializeBattleParties: (playerParty, enemyParty) => set({
     ...initialBattleState,
     playerParty,
