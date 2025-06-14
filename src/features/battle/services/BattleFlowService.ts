@@ -77,7 +77,7 @@ export class BattleFlowService {
       this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
       return false;
     }
-    this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released after successful start
+    this.getBattleUIState().setIsProcessingTurn(false); // Ensure lock is released after successful start
     return true;
   }
 
@@ -107,7 +107,7 @@ export class BattleFlowService {
         return;
       }
       currentValidQueue = aliveCombatantsForNewRound.sort((a, b) => b.spd - a.spd);
-      this.getBattleUIState().setIsTargeting(true);
+
       this.battleActions.setTurnQueue(currentValidQueue);
       nextTurnIndex = 0;
       this.battleActions.addLogMessage(`Round ${newRoundCount} begins!`);
@@ -149,7 +149,7 @@ export class BattleFlowService {
     if (newGameOverState && !gameOver) { // Only set if not already game over
       this.battleActions.setGameOver(newGameOverState); // This action now also sets isProcessingTurn to false
       this.battleActions.addLogMessage(newGameOverState === "player_win" ? "All enemies defeated! Player wins!" : "All player Orblings defeated! Enemy wins!");
-      this.getBattleUIState().setShowActionButtons(true);
+      this.getBattleUIState().setShowActionButtons(false);
       this.battleActions.setActivePlayerOrbling(null);
       this.getBattleUIState().setIsTargeting(false);
       // setCurrentActorId is already set to null by setGameOver action
