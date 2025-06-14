@@ -130,7 +130,11 @@ export function useBattleLogic() {
     battleOutcomeService, 
     useBattleUIStateStore
   ), [battleStore, battleOutcomeService, battleSessionId]);
-  const actionExecutionService = useMemo(() => new ActionExecutionService(useBattleStateStore.getState, battleStore), [battleStore, battleSessionId]);
+  const actionExecutionService = useMemo(() => new ActionExecutionService(
+    useBattleStateStore.getState, 
+    battleStore,
+    useBattleUIStateStore
+  ), [battleStore, battleSessionId]);
   const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
 
   // Cleanup timeout on unmount
