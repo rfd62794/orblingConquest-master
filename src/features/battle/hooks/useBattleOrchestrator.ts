@@ -313,13 +313,16 @@ export function useBattleLogic() {
 
     if (namesActuallyChanged) {
       battleStore.setPlayerParty(updatedPlayerPartyData);
-      battleStore.setTurnQueue((prevQ: Orbling[]) => prevQ.map(qo => {
+      // Create a new array for turnQueue instead of using an updater function
+      const currentTurnQueue = battleStore.turnQueue;
+      const updatedTurnQueue = currentTurnQueue.map(qo => {
         if (qo.isPlayer) {
           const updatedPlayer = updatedPlayerPartyData.find(p => p.id === qo.id);
           return updatedPlayer || qo;
         }
         return qo;
-      }));
+      });
+      battleStore.setTurnQueue(updatedTurnQueue);
       if (currentActorForDisplayRef.current?.isPlayer) {
         const updatedActor = updatedPlayerPartyData.find(p => p.id === currentActorForDisplayRef.current?.id);
         if (updatedActor) currentActorForDisplayRef.current = updatedActor;
