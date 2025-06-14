@@ -24,7 +24,7 @@ export class AIControllerService {
 
   processAITurn(actor: Orbling, currentFullPlayerParty: Orbling[], currentFullEnemyParty: Orbling[]): void {
     if (actor.currentHp <= 0) {
-      this.battleActions.addLogMessage(`${actor.name} is defeated and cannot act.`);
+      this.battleActions.getState().addLogMessage(`${actor.name} is defeated and cannot act.`);
       return;
     }
 
@@ -33,11 +33,11 @@ export class AIControllerService {
 
     if (livingTargets.length > 0) {
       const randomTarget = livingTargets[Math.floor(Math.random() * livingTargets.length)];
-      this.battleActions.addLogMessage(`${actor.name} (AI) targets ${randomTarget.name}.`);
+      this.battleActions.getState().addLogMessage(`${actor.name} (AI) targets ${randomTarget.name}.`);
       // ActionExecutionService will use its own battleActions instance to log and update HP
       this.actionExecutionService.performAttackLogic(actor, randomTarget);
     } else {
-      this.battleActions.addLogMessage(`${actor.name} (AI) has no living targets.`);
+      this.battleActions.getState().addLogMessage(`${actor.name} (AI) has no living targets.`);
     }
   }
 }
