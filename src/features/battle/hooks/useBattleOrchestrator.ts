@@ -443,20 +443,20 @@ useEffect(() => { // mainTurnProcessingEffect
 
   if (actorForProcessing.isPlayer) {
     if (isAutoBattleEnabledRef.current) {
-      battleStore.setShowActionButtons(false);
-      battleStore.setIsTargeting(false);
-      battleStore.setSelectedTarget(null);
+      setShowActionButtons(false);
+      setIsTargeting(false);
+      setSelectedTarget(null);
       initiateAutoBattleAction(actorForProcessing);
     } else {
-      battleStore.setShowActionButtons(true);
-      battleStore.setIsTargeting(false);
-      battleStore.setSelectedTarget(null);
+      setShowActionButtons(true);
+      setIsTargeting(false);
+      setSelectedTarget(null);
       isProcessingTurnRef.current = false;
     }
   } else {
-    battleStore.setShowActionButtons(false);
-    battleStore.setIsTargeting(false);
-    battleStore.setSelectedTarget(null);
+    setShowActionButtons(false);
+    setIsTargeting(false);
+    setSelectedTarget(null);
     performEnemyTurn(actorForProcessing);
   }
 }, [
