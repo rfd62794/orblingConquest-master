@@ -9,18 +9,18 @@ export class BattleFlowService {
   private getBattleState: () => BattleState;
   private battleActions: FullBattleStore; // Strongly typed store instance
   private battleOutcomeService: BattleOutcomeService;
-  private battleUIActions: BattleUIState & BattleUIActions;
+  private getBattleUIState: () => BattleUIState & BattleUIActions;
 
   constructor(
     getBattleState: () => BattleState,
     battleActions: FullBattleStore,
     battleOutcomeService: BattleOutcomeService,
-    battleUIActions = useBattleUIStateStore
+    getBattleUIState = useBattleUIStateStore.getState
   ) {
     this.getBattleState = getBattleState;
     this.battleActions = battleActions; // This is the store instance
     this.battleOutcomeService = battleOutcomeService;
-    this.battleUIActions = battleUIActions;
+    this.getBattleUIState = getBattleUIState;
   }
 
   startBattle(initialPlayerParty: Orbling[], initialEnemyParty: Orbling[]): boolean {
@@ -32,7 +32,7 @@ export class BattleFlowService {
         this.battleActions.setEnemyParty(initialEnemyParty || []);
         this.battleActions.setGameOver("enemy_win");
         this.handleBattleConclusionInternal();
-        this.battleUIActions.setIsProcessingTurn(false); // Ensure lock is released
+        this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
         return false;
     }
     if (!initialEnemyParty || initialEnemyParty.length === 0) {
@@ -41,7 +41,7 @@ export class BattleFlowService {
         this.battleActions.setEnemyParty([]);
         this.battleActions.setGameOver("player_win");
         this.handleBattleConclusionInternal();
-        this.battleUIActions.setIsProcessingTurn(false); // Ensure lock is released
+        this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
         return false;
     }
     
@@ -56,12 +56,13 @@ export class BattleFlowService {
         if (initialPlayerParty.length > 0 && initialEnemyParty.length === 0) this.battleActions.setGameOver("player_win");
         else this.battleActions.setGameOver("enemy_win");
         this.handleBattleConclusionInternal();
-        this.battleUIActions.setIsProcessingTurn(false); // Ensure lock is released
+        this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
         return false;
     }
     
     const firstTurnQueue = aliveCombatants.sort((a, b) => b.spd - a.spd);
     
+    this.getBattleUIState().setIsTargeting(true);
     this.battleActions.setTurnQueue(firstTurnQueue);
     this.battleActions.setRoundCount(1);
     this.battleActions.setCurrentTurnIndex(0);
@@ -73,10 +74,10 @@ export class BattleFlowService {
       this.battleActions.addLogMessage("Error: First turn queue is empty despite living combatants check.");
       this.battleActions.setCurrentActorId(null);
       this.checkGameOverConditions(); 
-      this.battleUIActions.setIsProcessingTurn(false); // Ensure lock is released
+      this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
       return false;
     }
-    this.battleUIActions.setIsProcessingTurn(false); // Ensure lock is released after successful start
+    this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released after successful start
     return true;
   }
 
@@ -106,6 +107,7 @@ export class BattleFlowService {
         return;
       }
       currentValidQueue = aliveCombatantsForNewRound.sort((a, b) => b.spd - a.spd);
+      this.getBattleUIState().setIsTargeting(true);
       this.battleActions.setTurnQueue(currentValidQueue);
       nextTurnIndex = 0;
       this.battleActions.addLogMessage(`Round ${newRoundCount} begins!`);
@@ -147,9 +149,9 @@ export class BattleFlowService {
     if (newGameOverState && !gameOver) { // Only set if not already game over
       this.battleActions.setGameOver(newGameOverState); // This action now also sets isProcessingTurn to false
       this.battleActions.addLogMessage(newGameOverState === "player_win" ? "All enemies defeated! Player wins!" : "All player Orblings defeated! Enemy wins!");
-      this.battleUIActions.setShowActionButtons(false);
+      this.getBattleUIState().setShowActionButtons(true);
       this.battleActions.setActivePlayerOrbling(null);
-      this.battleUIActions.setIsTargeting(false);
+      this.getBattleUIState().setIsTargeting(false);
       // setCurrentActorId is already set to null by setGameOver action
       this.handleBattleConclusionInternal(); // This will call battleOutcomeService
       return true;
