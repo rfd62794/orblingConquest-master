@@ -5,7 +5,7 @@ import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
 import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
-import { useBattleUIStateStore } from "@/features/battle/services/BattleUIStateStore"; // UI state store
+import { useBattleUIStateStore, type BattleUIActions } from "@/features/battle/services/BattleUIStateStore"; // UI state store
 import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
 import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
 import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
@@ -106,11 +106,8 @@ export function useBattleLogic() {
     actions: { 
       addLogMessage, 
       updateOrblingHpInParty,
-      // UI state actions from battleUIStore
-      setIsTargeting: battleUIStore.setIsTargeting,
-      setShowActionButtons: battleUIStore.setShowActionButtons,
-      setSelectedTarget: battleUIStore.setSelectedTarget
     },
+    uiActions: { setIsTargeting: battleUIStore.setIsTargeting, setShowActionButtons: battleUIStore.setShowActionButtons, setSelectedTarget: battleUIStore.setSelectedTarget },
     isHandlingActionDelayRef,
     advanceTurnFunc: () => advanceToNextActorLogic(turnManagerContext),
     checkGameOverFunc: () => checkAndHandleGameOverLogic(lifecycleContext, gameDataContext),
@@ -130,6 +127,11 @@ export function useBattleLogic() {
   const performAttack = useCallback((attacker: Orbling, target: Orbling) => {
     performPlayerAttackLogic(attacker, target, actionExecutorContext);
   }, [actionExecutorContext]);
+  
+  // Helper function to access UI store actions directly
+  const getBattleUIActions = useCallback((): BattleUIActions => {
+    return useBattleUIStateStore.getState();
+  }, []);
 
   const performEnemyTurn = useCallback((enemy: Orbling) => {
     performEnemyActionLogic(enemy, actionExecutorContext);

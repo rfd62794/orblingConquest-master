@@ -1,15 +1,22 @@
 
 // src/services/ActionExecutionService.ts
 import type { Orbling, BattleState, BattleActions, useBattleStateStore } from './BattleStateService';
+import { useBattleUIStateStore, type BattleUIActions } from './BattleUIStateStore';
 import { getOrblingWithLatestStatsUtil } from '@/lib/battleUtils';
 
 export class ActionExecutionService {
   private getBattleState: () => BattleState;
   private battleActions: BattleActions; // Properly type the store instance with all available methods
+  private battleUIActions: typeof useBattleUIStateStore;
 
-  constructor(getBattleState: () => BattleState, battleActions: BattleActions) {
+  constructor(
+    getBattleState: () => BattleState, 
+    battleActions: BattleActions,
+    battleUIActions = useBattleUIStateStore
+  ) {
     this.getBattleState = getBattleState;
     this.battleActions = battleActions; // This is the store instance
+    this.battleUIActions = battleUIActions;
   }
 
   performAttackLogic(attackerInput: Orbling, targetInput: Orbling): void {
