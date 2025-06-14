@@ -166,7 +166,7 @@ export function useBattleLogic() {
       const currentActorForAction = actor;
       const currentTargetForAction = randomEnemyTarget;
 
-      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabled.current && !gameOverRef) {
+      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabledRef.current && !gameOverRef) {
         performAttack(currentActorForAction, currentTargetForAction);
       } else {
         addLogMessage(`Auto-battle for ${actor.name} aborted.`);
@@ -184,8 +184,8 @@ export function useBattleLogic() {
 
   const toggleAutoBattle = useCallback(() => {
     // Toggle auto battle state
-    const newAutoBattleState = !isAutoBattleEnabled;
-    setIsAutoBattleEnabled(newAutoBattleState);
+    const newAutoBattleState = !autoBattleSettings.isAutoBattleEnabled;
+    autoBattleSettings.setIsAutoBattleEnabled(newAutoBattleState);
     
     // Get current active player orbling
     const currentActiveOrbling = battleStore.activePlayerOrbling;
@@ -223,7 +223,7 @@ export function useBattleLogic() {
     isAutoProcessingCurrentActorRef.current = false;
     initialBattleSetupDoneRef.current = false;
     loggedTurnStartKeyRef.current = null;
-    setIsAutoBattleEnabled(false); // Use settings store setter
+    autoBattleSettings.setIsAutoBattleEnabled(false); // Use settings store setter
     
     const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext);
 
