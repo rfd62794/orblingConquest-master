@@ -134,7 +134,37 @@ export function useBattleLogic() {
   }, []);
 
   // Helper functions for battle flow logic
-  const advanceToNextActorLogic = (context: any) => {
+  // Define proper types for context objects
+  type TurnManagerContext = {
+    setCurrentTurnIndex: (index: number) => void;
+    setRoundCount: (count: number) => void;
+  };
+  
+  type LifecycleContext = {
+    setGameOver: (isGameOver: boolean) => void;
+  };
+  
+  type ActionExecutorContext = {
+    getState: () => BattleState;
+    getUIState: () => any;
+    actions: {
+      addLogMessage: (message: string) => void;
+      updateOrblingHpInParty: (orblingId: string, damage: number, isPlayer: boolean) => boolean;
+    };
+    uiActions: {
+      setIsTargeting: (targeting: boolean) => void;
+      setShowActionButtons: (show: boolean) => void;
+      setSelectedTarget: (target: Orbling | null) => void;
+    };
+    isHandlingActionDelayRef: React.MutableRefObject<boolean>;
+    advanceTurnFunc: () => void;
+    checkGameOverFunc: () => boolean;
+    actionTimeout: NodeJS.Timeout | null;
+    setActionTimeout: (timeout: NodeJS.Timeout | null) => void;
+    clearActionTimeout: () => void;
+  };
+  
+  const advanceToNextActorLogic = (context: TurnManagerContext) => {
     const { setCurrentTurnIndex, setRoundCount } = context;
     const { currentTurnIndex, turnQueue, roundCount } = useBattleStateStore.getState();
     
@@ -148,12 +178,12 @@ export function useBattleLogic() {
     }
   };
   
-  const checkAndHandleGameOverLogic = (lifecycleContext: any, gameDataContext: any) => {
+  const checkAndHandleGameOverLogic = (lifecycleContext: LifecycleContext, gameDataContext: any) => {
     const { setGameOver } = lifecycleContext;
     const { playerParty, enemyParty } = useBattleStateStore.getState();
     
-    const allPlayerDefeated = playerParty.every(o => o.currentHp <= 0);
-    const allEnemiesDefeated = enemyParty.every(o => o.currentHp <= 0);
+    const allPlayerDefeated = playerParty.every((o: Orbling) => o.currentHp <= 0);
+    const allEnemiesDefeated = enemyParty.every((o: Orbling) => o.currentHp <= 0);
     
     if (allPlayerDefeated || allEnemiesDefeated) {
       setGameOver(true);
@@ -162,7 +192,7 @@ export function useBattleLogic() {
     return false;
   };
   
-  const performPlayerAttackLogic = (attacker: Orbling, target: Orbling, context: any) => {
+  const performPlayerAttackLogic = (attacker: Orbling, target: Orbling, context: ActionExecutorContext) => {
     const { actions, uiActions, isHandlingActionDelayRef, advanceTurnFunc, checkGameOverFunc } = context;
     
     isHandlingActionDelayRef.current = true;
@@ -188,12 +218,12 @@ export function useBattleLogic() {
     }
   };
   
-  const performEnemyActionLogic = (enemy: Orbling, context: any) => {
+  const performEnemyActionLogic = (enemy: Orbling, context: ActionExecutorContext) => {
     const { getState, actions, isHandlingActionDelayRef, advanceTurnFunc, checkGameOverFunc } = context;
     const { playerParty } = getState();
     
     // Find a living target
-    const livingTargets = playerParty.filter(o => o.currentHp > 0);
+    const livingTargets = playerParty.filter((o: Orbling) => o.currentHp > 0);
     if (livingTargets.length === 0) {
       checkGameOverFunc();
       return;
