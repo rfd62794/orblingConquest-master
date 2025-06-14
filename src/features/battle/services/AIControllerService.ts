@@ -1,22 +1,25 @@
 
 // src/services/AIControllerService.ts
 import type { Orbling, BattleStateActions, BattleState, useBattleStateStore } from './BattleStateService';
+import { useBattleUIStateStore, type BattleUIActions } from './BattleUIStateStore';
 import type { ActionExecutionService } from './ActionExecutionService';
 
 export class AIControllerService {
   private actionExecutionService: ActionExecutionService;
   private getBattleState: () => BattleState;
   private battleActions: ReturnType<typeof useBattleStateStore>; // Expecting the full store instance
-
+  private battleUIActions: typeof useBattleUIStateStore;
 
   constructor(
     actionExecutionService: ActionExecutionService,
     getBattleState: () => BattleState,
-    battleActions: ReturnType<typeof useBattleStateStore> // Expecting the full store instance
+    battleActions: ReturnType<typeof useBattleStateStore>, // Expecting the full store instance
+    battleUIActions = useBattleUIStateStore
   ) {
     this.actionExecutionService = actionExecutionService;
     this.getBattleState = getBattleState;
     this.battleActions = battleActions; // This is the store instance
+    this.battleUIActions = battleUIActions;
   }
 
   processAITurn(actor: Orbling, currentFullPlayerParty: Orbling[], currentFullEnemyParty: Orbling[]): void {
