@@ -441,4 +441,26 @@ export function useBattleLogic() {
     activePlayerOrbling,
     // UI state from UI store
     selectedTarget,
+    isTargeting,
+    showActionButtons,
+    isProcessingTurn, // Expose the reactive processing lock state
+    // UI state setters
+    setSelectedTarget,
+    setIsTargeting,
+    setShowActionButtons,
+    setIsProcessingTurn,
+    gameOver,
+    battleOutcome,
+    roundCount,
+    initializeBattleWrapper,
+    onAttackClick, 
+    onTargetSelect,
+    updateOrblingName: updateOrblingNameInBattle,
+    toggleAutoBattle,
+    currentActorForDisplay,
+    isBattleReady,
+    onDefendClick,
+    onPassTurnClick,
+  };
+}
 // NOTE: All UI state now comes from useBattleUIStateStore. If you add new UI state, add it here and migrate consumers accordingly.
