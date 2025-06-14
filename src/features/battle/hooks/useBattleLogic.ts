@@ -39,8 +39,13 @@ export function useBattleLogic() {
   // UI state
   const {
     selectedTarget, isTargeting, showActionButtons, isProcessingTurn,
-    setSelectedTarget, setIsTargeting, setShowActionButtons, setIsProcessingTurn, resetBattleUIState
+    setSelectedTarget, setIsTargeting, setShowActionButtons, resetBattleUIState
   } = battleUIStore;
+
+  // Create a function to set isProcessingTurn that uses the UI store directly
+  const setIsProcessingTurn = useCallback((value: boolean) => {
+    useBattleUIStateStore.getState().setIsProcessingTurn(value);
+  }, []);
 
   // Use global persistent auto-battle toggle
   const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
@@ -148,7 +153,7 @@ export function useBattleLogic() {
     
     // Call action directly on the UI store instance
     console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via UI store");
-    useBattleUIStateStore.getState().setIsProcessingTurn(false);
+    setIsProcessingTurn(false);
 
     setGameOverRef(null); // Reset gameOverRef as a new battle starts
 
@@ -319,7 +324,7 @@ export function useBattleLogic() {
       }, ENEMY_ACTION_DELAY);
       setActionTimeout(timeoutId);
     }
-  }, [battleStore, battleFlowService, aiControllerService, clearActionTimeout, setActionTimeout, setIsProcessingTurn, setShowActionButtons, setIsTargeting, gameOverRef, isAutoBattleEnabled, ENEMY_ACTION_DELAY]);
+  }, [battleStore, battleFlowService, aiControllerService, clearActionTimeout, setActionTimeout, setShowActionButtons, setIsTargeting, gameOverRef, isAutoBattleEnabled, ENEMY_ACTION_DELAY]);
 
   const onPassTurnClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
