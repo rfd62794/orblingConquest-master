@@ -225,7 +225,8 @@ export function useBattleLogic() {
     loggedTurnStartKeyRef.current = null;
     autoBattleSettings.setIsAutoBattleEnabled(false); // Use settings store setter
     
-    const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext);
+    // Access the state property of the context and pass toast as second parameter
+    const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext.state, toast);
 
     if (initialPartiesResult.success && initialPartiesResult.playerParty && initialPartiesResult.enemyParty) {
       battleStore.initializeBattleParties(initialPartiesResult.playerParty, initialPartiesResult.enemyParty);
