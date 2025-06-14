@@ -7,13 +7,13 @@ import type { ActionExecutionService } from './ActionExecutionService';
 export class AIControllerService {
   private actionExecutionService: ActionExecutionService;
   private getBattleState: () => BattleState;
-  private battleActions: ReturnType<typeof useBattleStateStore>; // Expecting the full store instance
+  private battleActions: ReturnType<typeof useBattleStateStore> & { getState: () => BattleActions }; // Store with typed getState
   private battleUIActions: typeof useBattleUIStateStore;
 
   constructor(
     actionExecutionService: ActionExecutionService,
     getBattleState: () => BattleState,
-    battleActions: ReturnType<typeof useBattleStateStore>, // Expecting the full store instance
+    battleActions: ReturnType<typeof useBattleStateStore> & { getState: () => BattleActions }, // Store with typed getState
     battleUIActions = useBattleUIStateStore
   ) {
     this.actionExecutionService = actionExecutionService;
