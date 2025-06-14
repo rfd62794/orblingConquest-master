@@ -26,8 +26,16 @@ export function useBattleLogic() {
   const { toast } = useToast();
 
   // Use settings store for auto-battle functionality
-  const isAutoBattleEnabled = useSettingsStore((state) => state.isAutoBattleEnabled);
-  const setIsAutoBattleEnabled = useSettingsStore((state) => state.setIsAutoBattleEnabled);
+  const autoBattleSettings = useSettingsStore(state => ({
+    isAutoBattleEnabled: state.isAutoBattleEnabled,
+    setIsAutoBattleEnabled: state.setIsAutoBattleEnabled
+  }));
+  const isAutoBattleEnabledRef = useRef<boolean>(false);
+  
+  // Keep local ref in sync with store
+  useEffect(() => {
+    isAutoBattleEnabledRef.current = autoBattleSettings.isAutoBattleEnabled;
+  }, [autoBattleSettings.isAutoBattleEnabled]);
 
   const battleStore = useBattleStateStore();
   const battleUIStore = useBattleUIStateStore();
@@ -485,7 +493,7 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     return actorFromQueue || null;
   }, [turnQueue, currentTurnIndex, playerParty, enemyParty]);
 
-  const anyProcessingLockActive = isProcessingTurnRef.current === true || isHandlingActionDelayRef.current === true || isAutoProcessingCurrentActorRef.current === true;
+  const anyProcessingLockActive = Boolean(isProcessingTurnRef.current) || Boolean(isHandlingActionDelayRef.current) || Boolean(isAutoProcessingCurrentActorRef.current);
   
   const isBattleFullyLoadedAndActive = useMemo(() => {
     const storeState = useBattleStateStore.getState();
@@ -513,7 +521,7 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     gameOver: battleStore.gameOver,
     battleOutcome: battleStore.battleOutcome,
     roundCount: battleStore.roundCount,
-    isAutoBattleEnabled: isAutoBattleEnabled.current,
+    isAutoBattleEnabled: autoBattleSettings.isAutoBattleEnabled,
     initializeBattle: initializeBattleWrapper,
     onAttackClick, 
     onTargetSelect,
