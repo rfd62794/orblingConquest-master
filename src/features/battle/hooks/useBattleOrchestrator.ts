@@ -514,3 +514,6 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
   };
   // NOTE: All UI state now comes from useBattleUIStateStore. If you add new UI state, add it here and migrate consumers accordingly.
 }
+
+// Export the hook for use in components
+export default useBattleLogic;
