@@ -347,7 +347,7 @@ export function useBattleLogic() {
   const onAttackClick = useCallback(() => {
     const storeState = useBattleStateStore.getState();
     const uiState = useBattleUIStateStore.getState();
-    if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || uiState.isTargeting || isAutoBattleEnabled) return;
+    if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || uiState.isTargeting || autoBattleSettings.isAutoBattleEnabled) return;
     if (isProcessingTurnRef.current || isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) {
       addLogMessage("Battle system is busy. Please wait."); return;
     }
@@ -356,13 +356,13 @@ export function useBattleLogic() {
     setIsTargeting(true);
     setShowActionButtons(false);
     addLogMessage(`${storeState.activePlayerOrbling.name}, select a target to attack.`);
-  }, [addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, isHandlingActionDelayRef, isAutoProcessingCurrentActorRef, isAutoBattleEnabled]);
+  }, [addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, isHandlingActionDelayRef, isAutoProcessingCurrentActorRef, autoBattleSettings.isAutoBattleEnabled]);
   
   const onTargetSelect = useCallback((target: Orbling) => {
     const storeState = useBattleStateStore.getState();
     const uiState = useBattleUIStateStore.getState();
-    if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !uiState.isTargeting || isAutoBattleEnabled) {
-      if (uiState.isTargeting && !isAutoBattleEnabled) {
+    if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !uiState.isTargeting || autoBattleSettings.isAutoBattleEnabled) {
+      if (uiState.isTargeting && !autoBattleSettings.isAutoBattleEnabled) {
         if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
         setShowActionButtons(true);
         setIsTargeting(false);
@@ -391,7 +391,7 @@ export function useBattleLogic() {
     
     // Process turn completion after the attack
     advanceTurn();
-  }, [advanceTurn, addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, isAutoBattleEnabled]);
+  }, [advanceTurn, addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, autoBattleSettings.isAutoBattleEnabled]);
 
 
 
@@ -434,7 +434,7 @@ useEffect(() => { // mainTurnProcessingEffect
   }
 
   if (actorForProcessing.isPlayer) {
-    if (isAutoBattleEnabled.current) {
+    if (isAutoBattleEnabledRef.current) {
       battleStore.setShowActionButtons(false);
       battleStore.setIsTargeting(false);
       battleStore.setSelectedTarget(null);
