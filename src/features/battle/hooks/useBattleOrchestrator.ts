@@ -102,15 +102,22 @@ export function useBattleLogic() {
 
   const actionExecutorContext = useMemo(() => ({
     getState: useBattleStateStore.getState,
-    actions: { addLogMessage, updateOrblingHpInParty, setIsTargeting, setShowActionButtons, setSelectedTarget },
+    getUIState: useBattleUIStateStore.getState,
+    actions: { 
+      addLogMessage, 
+      updateOrblingHpInParty,
+      // UI state actions from battleUIStore
+      setIsTargeting: battleUIStore.setIsTargeting,
+      setShowActionButtons: battleUIStore.setShowActionButtons,
+      setSelectedTarget: battleUIStore.setSelectedTarget
+    },
     isHandlingActionDelayRef,
     advanceTurnFunc: () => advanceToNextActorLogic(turnManagerContext),
     checkGameOverFunc: () => checkAndHandleGameOverLogic(lifecycleContext, gameDataContext),
     actionTimeout,
     setActionTimeout,
     clearActionTimeout,
-    // NOTE: UI state actions now come from useBattleUIStateStore
-  }), [addLogMessage, updateOrblingHpInParty, setIsTargeting, setShowActionButtons, setSelectedTarget, turnManagerContext, lifecycleContext, gameDataContext, actionTimeout, setActionTimeout, clearActionTimeout]);
+  }), [addLogMessage, updateOrblingHpInParty, battleUIStore.setIsTargeting, battleUIStore.setShowActionButtons, battleUIStore.setSelectedTarget, turnManagerContext, lifecycleContext, gameDataContext, actionTimeout, setActionTimeout, clearActionTimeout]);
 
   const checkGameOver = useCallback(() => {
     return checkAndHandleGameOverLogic(lifecycleContext, gameDataContext);
