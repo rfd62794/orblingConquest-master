@@ -195,8 +195,11 @@ export function useBattleLogic() {
     const allPlayerDefeated = playerParty.every((o: Orbling) => o.currentHp <= 0);
     const allEnemiesDefeated = enemyParty.every((o: Orbling) => o.currentHp <= 0);
     
-    if (allPlayerDefeated || allEnemiesDefeated) {
-      setGameOver(true);
+    if (allPlayerDefeated) {
+      setGameOver("enemy_win");
+      return true;
+    } else if (allEnemiesDefeated) {
+      setGameOver("player_win");
       return true;
     }
     return false;
