@@ -4,8 +4,8 @@
 import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { useGameData } from '../../../shared/contexts/GameDataContext';
 import { useToast } from '../../../shared/hooks/use-toast';
-import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore } from "@/features/battle/services/BattleStateService";
-import { useBattleUIStateStore, type BattleUIActions } from "@/features/battle/services/BattleUIStateStore"; // UI state store
+import { useBattleStateStore, type Orbling, type BattleOutcome, type FullBattleStore, type BattleState } from "@/features/battle/services/BattleStateService";
+import { useBattleUIStateStore, type BattleUIActions, type BattleUIState } from "@/features/battle/services/BattleUIStateStore"; // UI state store
 import { BattleInitializationService } from "@/features/battle/services/BattleInitializationService";
 import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
 import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
@@ -134,22 +134,32 @@ export function useBattleLogic() {
   }, []);
 
   // Helper functions for battle flow logic
-  // Define proper types for context objects
+  // Define proper types for context objects that match the actual structure used
   type TurnManagerContext = {
-    setCurrentTurnIndex: (index: number) => void;
-    setRoundCount: (count: number) => void;
+    actions: {
+      setCurrentTurnIndex: (index: number) => void;
+      setRoundCount: (count: number) => void;
+      setTurnQueue: (queue: Orbling[]) => void;
+      addLogMessage: (message: string) => void;
+    };
+    getState: () => BattleState;
+    clearAllActionTimeouts: () => void;
   };
   
   type LifecycleContext = {
-    setGameOver: (isGameOver: boolean) => void;
+    actions: {
+      setGameOver: (outcome: "player_win" | "enemy_win" | null) => void;
+      setBattleOutcome: (outcome: BattleOutcome | null) => void;
+    };
+    getState: () => BattleState;
   };
   
   type ActionExecutorContext = {
     getState: () => BattleState;
-    getUIState: () => any;
+    getUIState: () => BattleUIState & BattleUIActions;
     actions: {
       addLogMessage: (message: string) => void;
-      updateOrblingHpInParty: (orblingId: string, damage: number, isPlayer: boolean) => boolean;
+      updateOrblingHpInParty: (targetId: number, damage: number, isTargetPlayer: boolean) => boolean;
     };
     uiActions: {
       setIsTargeting: (targeting: boolean) => void;
@@ -165,7 +175,7 @@ export function useBattleLogic() {
   };
   
   const advanceToNextActorLogic = (context: TurnManagerContext) => {
-    const { setCurrentTurnIndex, setRoundCount } = context;
+    const { actions: { setCurrentTurnIndex, setRoundCount } } = context;
     const { currentTurnIndex, turnQueue, roundCount } = useBattleStateStore.getState();
     
     // Move to next actor in queue
@@ -179,7 +189,7 @@ export function useBattleLogic() {
   };
   
   const checkAndHandleGameOverLogic = (lifecycleContext: LifecycleContext, gameDataContext: any) => {
-    const { setGameOver } = lifecycleContext;
+    const { actions: { setGameOver } } = lifecycleContext;
     const { playerParty, enemyParty } = useBattleStateStore.getState();
     
     const allPlayerDefeated = playerParty.every((o: Orbling) => o.currentHp <= 0);
@@ -204,6 +214,7 @@ export function useBattleLogic() {
       useBattleStateStore.getState(),
       useBattleUIStateStore
     );
+    // Convert string IDs to numbers if needed for the attack logic
     actionExecutionService.performAttackLogic(attacker, target);
     
     // Check for game over after attack
