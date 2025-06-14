@@ -61,11 +61,18 @@ export class BattleOutcomeProcessor {
       console.log("[BattleOutcomeProcessor] Level up results from awardBattleRewards:", JSON.stringify(levelUpResults));
 
       // Process level up results
-      outcome = this.rewardCalculator.processLevelUpResults(
+      const processedResults = this.rewardCalculator.processLevelUpResults(
         levelUpResults,
         xpRewards,
         rpRewards
       );
+      
+      // Ensure the outcome has the correct type structure
+      outcome = {
+        totalXpAwarded: processedResults.totalXpAwarded,
+        totalRpAwarded: processedResults.totalRpAwarded,
+        individualResults: processedResults.individualResults
+      };
 
       // Notify the player of victory
       this.notificationService.notify({ 
