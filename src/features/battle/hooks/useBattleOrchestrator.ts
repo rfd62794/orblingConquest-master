@@ -469,6 +469,7 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
   if (namesActuallyChanged) {
     battleStore.setPlayerParty(updatedPlayerPartyData);
   }
+}, [isGameLoaded, battleStore, contextPlayerOrblings, initialBattleSetupDoneRef]);
   
   const updateOrblingNameInBattle = useCallback((orblingId: number, newName: string) => {
     updateContextOrblingName(orblingId, newName);
@@ -484,7 +485,7 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     return actorFromQueue || null;
   }, [turnQueue, currentTurnIndex, playerParty, enemyParty]);
 
-  const anyProcessingLockActive = isProcessingTurnRef.current || isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current;
+  const anyProcessingLockActive = isProcessingTurnRef.current === true || isHandlingActionDelayRef.current === true || isAutoProcessingCurrentActorRef.current === true;
   
   const isBattleFullyLoadedAndActive = useMemo(() => {
     const storeState = useBattleStateStore.getState();
@@ -493,6 +494,7 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
            (storeState.playerParty.length > 0 || storeState.enemyParty.length > 0 || storeState.gameOver !== null);
   }, [isGameLoaded, playerParty, enemyParty, gameOver]);
 
+  // Return the hook's public API
   return {
     playerParty: battleStore.playerParty, // Ensure direct access to store state for UI
     enemyParty: battleStore.enemyParty,
@@ -511,9 +513,11 @@ useEffect(() => { // Sync player orbling names from GameDataContext to battle st
     gameOver: battleStore.gameOver,
     battleOutcome: battleStore.battleOutcome,
     roundCount: battleStore.roundCount,
-    isAutoBattleEnabled: battleStore.isAutoBattleEnabled,
+    isAutoBattleEnabled: isAutoBattleEnabled.current,
     initializeBattle: initializeBattleWrapper,
-    onAttackClick, onTargetSelect,
+    onAttackClick, 
+    onTargetSelect,
+    onDefendClick: () => {}, // Placeholder for interface compatibility
     updateOrblingName: updateOrblingNameInBattle,
     toggleAutoBattle,
     currentActorForDisplay: currentActorForUI,
