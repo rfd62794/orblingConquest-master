@@ -31,16 +31,10 @@ function genId() {
 type ActionType = typeof actionTypes;
 
 type Action =
-  | {
-      type: ActionType["ADD_TOAST"];
-      toast: ToasterToast;
-    }
-  | {
-      type: ActionType["UPDATE_TOAST"];
-      toast: Partial<ToasterToast>;
-    }
-  | {
-      type: ActionType["DISMISS_TOAST"];
+  | { type: ActionType["ADD_TOAST"]; toast: ToasterToast; }
+  | { type: ActionType["UPDATE_TOAST"]; toast: Partial<ToasterToast>; }
+  | { type: ActionType["DISMISS_TOAST"]; };
+
 let count = 0;
 
 function genId() {

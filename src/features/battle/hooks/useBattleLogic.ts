@@ -304,7 +304,6 @@ export function useBattleLogic() {
       if (currentBattleStateFromStore.showActionButtons !== false) setShowActionButtons(false);
       if (currentBattleStateFromStore.isTargeting !== false) setIsTargeting(false);
       // For AI/auto-battle, activePlayerOrbling is usually null during the AI's "thinking"
-      const expectedActiveOrblingForAI: Orbling | null = null;
     if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
     battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
