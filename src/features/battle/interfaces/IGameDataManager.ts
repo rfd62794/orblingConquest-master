@@ -11,10 +11,16 @@ export interface RewardInput {
 }
 
 export interface LevelUpResult {
-  orblingId: number;
-  previousLevel: number;
+  id: number;
+  name: string;
+  oldLevel: number;
   newLevel: number;
-  levelGained: number;
+  didLevelUp: boolean;
+  newStats: {
+    hp: number; mp: number; atk: number; def: number; matk: number; mdef: number; spd: number;
+  };
+  xpGained: number;
+  rpGained: number;
 }
 
 export interface IGameDataManager {

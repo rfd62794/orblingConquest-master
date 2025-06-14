@@ -3,24 +3,31 @@
 import type { Orbling, BattleState, FullBattleStore } from './BattleStateService';
 import { useBattleUIStateStore, type BattleUIState, type BattleUIActions } from './BattleUIStateStore';
 import { getOrblingWithLatestStatsUtil } from '@/lib/battleUtils';
-import type { BattleOutcomeService } from './BattleOutcomeService';
+import { BattleOutcomeProcessor } from './BattleOutcomeProcessor';
+import { BattleOutcomeFactory } from './BattleOutcomeFactory';
+import type { GameDataContextType } from '../../../shared/contexts/GameDataContext';
 
 export class BattleFlowService {
   private getBattleState: () => BattleState;
   private battleActions: FullBattleStore; // Strongly typed store instance
-  private battleOutcomeService: BattleOutcomeService;
+  private battleOutcomeProcessor: BattleOutcomeProcessor;
   private battleUIStore: typeof useBattleUIStateStore;
 
   constructor(
     getBattleState: () => BattleState,
     battleActions: FullBattleStore,
-    battleOutcomeService: BattleOutcomeService,
+    gameDataManager: Pick<GameDataContextType, 'awardBattleRewards' | 'updatePlayerOrblingBattleStats' | 'incrementCurrentAreaWins' | 'saveGame'>,
+    toast: (options: { title: string; description?: string; variant?: "default" | "destructive", duration?: number }) => void,
     // Store the entire store reference, not just the current state
     battleUIStore = useBattleUIStateStore
   ) {
     this.getBattleState = getBattleState;
     this.battleActions = battleActions; // This is the store instance
-    this.battleOutcomeService = battleOutcomeService;
+    this.battleOutcomeProcessor = BattleOutcomeFactory.createBattleOutcomeProcessor(
+      gameDataManager,
+      toast,
+      battleActions
+    );
     this.battleUIStore = battleUIStore;
   }
 
@@ -162,10 +169,10 @@ export class BattleFlowService {
 
   private handleBattleConclusionInternal(): void {
     const { gameOver, playerParty, enemyParty } = this.getBattleState();
-    // battleOutcomeService is now guaranteed by constructor
+    // battleOutcomeProcessor is now guaranteed by constructor
     if (gameOver) { // Check if game is actually over
-      const outcome = this.battleOutcomeService.processBattleConclusion(gameOver, playerParty);
-      // setBattleOutcome is now called by BattleOutcomeService directly
+      const outcome = this.battleOutcomeProcessor.processBattleConclusion(gameOver, playerParty);
+      // setBattleOutcome is now called by BattleOutcomeProcessor through IBattleStateManager
       // if (outcome) {
       //   this.battleActions.setBattleOutcome(outcome);
       // }

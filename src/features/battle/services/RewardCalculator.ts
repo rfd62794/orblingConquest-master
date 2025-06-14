@@ -1,5 +1,5 @@
 // src/features/battle/services/RewardCalculator.ts
-import type { BattleOrbling } from './BattleStateService';
+import type { Orbling } from './BattleStateService';
 import type { IRewardCalculator } from '../interfaces/IRewardCalculator';
 import type { LevelUpResult } from '../interfaces/IGameDataManager';
 import { XP_REWARD_PER_BATTLE, RP_REWARD_PER_BATTLE } from '../data/battleConstants';
@@ -14,7 +14,7 @@ export class RewardCalculator implements IRewardCalculator {
    * @param playerParty The player's party that participated in battle
    * @returns Object containing reward information
    */
-  public calculateVictoryRewards(playerParty: BattleOrbling[]) {
+  public calculateVictoryRewards(playerParty: Orbling[]) {
     const xpPerOrbling = XP_REWARD_PER_BATTLE;
     const rpPerOrbling = RP_REWARD_PER_BATTLE;
     
