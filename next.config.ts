@@ -26,6 +26,16 @@ const nextConfig: NextConfig = {
   experimental: {
     // Other experimental flags can be placed here
   },
+  webpack: (config, { isServer }) => {
+    const webpack = require('webpack');
+    config.plugins = config.plugins || [];
+    config.plugins.push(
+      new webpack.IgnorePlugin({
+        resourceRegExp: /__archive__/
+      })
+    );
+    return config;
+  },
 };
 
 export default nextConfig;
