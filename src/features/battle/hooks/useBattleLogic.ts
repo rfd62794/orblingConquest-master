@@ -92,6 +92,7 @@ export function useBattleLogic() {
     resetBattleUIState();
     // --- Confirmation Step 3: Log critical state after reset ---
     const postResetState = useBattleStateStore.getState();
+    const uiStateAfterReset = useBattleUIStateStore.getState();
     console.log('[resetBattleLogic] After reset:', {
       playerParty: postResetState.playerParty,
       enemyParty: postResetState.enemyParty,
@@ -118,9 +119,9 @@ export function useBattleLogic() {
   // Memoize service instances
   // Pass the full battleStore instance for actions, and getState for direct state reads if needed by services
   const battleOutcomeService = useMemo(() => new BattleOutcomeService(gameDataContext, toast, battleStore), [gameDataContext, toast, battleStore, battleSessionId]);
-  const battleFlowService = useMemo(() => new BattleFlowService(battleStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService, battleSessionId]);
-  const actionExecutionService = useMemo(() => new ActionExecutionService(battleStore.getState, battleStore), [battleStore, battleSessionId]);
-  const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, battleStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
+  const battleFlowService = useMemo(() => new BattleFlowService(useBattleStateStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService, battleSessionId]);
+  const actionExecutionService = useMemo(() => new ActionExecutionService(useBattleStateStore.getState, battleStore), [battleStore, battleSessionId]);
+  const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
 
   // Cleanup timeout on unmount
   // Cleanup timeout on unmount (robust timeout cleanup)
@@ -136,8 +137,8 @@ export function useBattleLogic() {
     console.log("[useBattleLogic] battleStore object from hook:", battleStore);
     console.log("[useBattleLogic] typeof battleStore.setIsProcessingTurn from hook's battleStore:", typeof battleStore.setIsProcessingTurn);
     
-    const freshGetState = battleStore.getState();
-    console.log("[useBattleLogic] typeof battleStore.getState().setIsProcessingTurn from fresh getState():", typeof freshGetState.setIsProcessingTurn);
+    const freshGetState = useBattleStateStore.getState();
+    console.log("[useBattleLogic] typeof useBattleStateStore.getState().setIsProcessingTurn from fresh getState():", typeof freshGetState.setIsProcessingTurn);
 
     if (actionTimeout) {
       clearTimeout(actionTimeout);
@@ -145,8 +146,8 @@ export function useBattleLogic() {
     }
     
     // Call action directly on the store instance
-    console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via fresh getState()");
-    freshGetState.setIsProcessingTurn(false);
+    console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via UI store");
+    setIsProcessingTurn(false);
 
     setGameOverRef(null); // Reset gameOverRef as a new battle starts
 
@@ -158,15 +159,15 @@ export function useBattleLogic() {
         initialPartiesResult.enemyParty
       );
       // --- FORCE UNLOCK for new battle ---
-      freshGetState.setIsProcessingTurn(false);
+      setIsProcessingTurn(false);
       if (!battleStarted) {
-        setGameOverRef(battleStore.getState().gameOver); // Reflect immediate game over
+        setGameOverRef(useBattleStateStore.getState().gameOver); // Reflect immediate game over
         console.warn('[initializeBattleWrapper] battleFlowService.startBattle returned false');
         return false;
       }
       // Log state after initialization
-      const postInitState = battleStore.getState();
-      const uiState = battleUIStore.getState();
+      const postInitState = useBattleStateStore.getState();
+      const uiState = useBattleUIStateStore.getState();
       console.log('[initializeBattleWrapper] After startBattle:', {
         playerParty: postInitState.playerParty,
         enemyParty: postInitState.enemyParty,
