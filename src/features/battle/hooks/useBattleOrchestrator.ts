@@ -411,7 +411,8 @@ useEffect(() => { // mainTurnProcessingEffect
   if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
   
   const storeSnapshot = useBattleStateStore.getState();
-  if (isProcessingTurnRef.current && !(storeSnapshot.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
+  const uiStateSnapshot = useBattleUIStateStore.getState();
+  if (isProcessingTurnRef.current && !(uiStateSnapshot.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
 
   const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
   const actorForProcessing = actorFromQueue || null;
