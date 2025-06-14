@@ -32,7 +32,7 @@ export class BattleFlowService {
         this.battleActions.setEnemyParty(initialEnemyParty || []);
         this.battleActions.setGameOver("enemy_win");
         this.handleBattleConclusionInternal();
-        this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
+        this.getBattleUIState().setIsProcessingTurn(false); // Ensure lock is released
         return false;
     }
     if (!initialEnemyParty || initialEnemyParty.length === 0) {
@@ -41,7 +41,7 @@ export class BattleFlowService {
         this.battleActions.setEnemyParty([]);
         this.battleActions.setGameOver("player_win");
         this.handleBattleConclusionInternal();
-        this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
+        this.getBattleUIState().setIsProcessingTurn(false); // Ensure lock is released
         return false;
     }
     
@@ -56,7 +56,7 @@ export class BattleFlowService {
         if (initialPlayerParty.length > 0 && initialEnemyParty.length === 0) this.battleActions.setGameOver("player_win");
         else this.battleActions.setGameOver("enemy_win");
         this.handleBattleConclusionInternal();
-        this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
+        this.getBattleUIState().setIsProcessingTurn(false); // Ensure lock is released
         return false;
     }
     
@@ -74,7 +74,7 @@ export class BattleFlowService {
       this.battleActions.addLogMessage("Error: First turn queue is empty despite living combatants check.");
       this.battleActions.setCurrentActorId(null);
       this.checkGameOverConditions(); 
-      this.getBattleUIState().setIsProcessingTurn(true); // Ensure lock is released
+      this.getBattleUIState().setIsProcessingTurn(false); // Ensure lock is released
       return false;
     }
     this.getBattleUIState().setIsProcessingTurn(false); // Ensure lock is released after successful start
