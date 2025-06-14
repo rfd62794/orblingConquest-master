@@ -99,12 +99,12 @@ export function useBattleLogic() {
       currentTurnIndex: postResetState.currentTurnIndex,
       currentActorId: postResetState.currentActorId,
       roundCount: postResetState.roundCount,
-      isProcessingTurn: postResetState.isProcessingTurn,
+      isProcessingTurn: uiStateAfterReset.isProcessingTurn,
       gameOver: postResetState.gameOver,
       battleOutcome: postResetState.battleOutcome,
     });
-    if (useBattleUIStateStore.getState().isProcessingTurn !== false) {
-      console.error('[CONFIRMATION] isProcessingTurn should be false after reset but is', battleUIStore.getState().isProcessingTurn);
+    if (uiStateAfterReset.isProcessingTurn !== false) {
+      console.error('[CONFIRMATION] isProcessingTurn should be false after reset but is', uiStateAfterReset.isProcessingTurn);
     } else {
       console.log('[CONFIRMATION] isProcessingTurn is false after reset (expected)');
     }
@@ -118,9 +118,9 @@ export function useBattleLogic() {
   // Memoize service instances
   // Pass the full battleStore instance for actions, and getState for direct state reads if needed by services
   const battleOutcomeService = useMemo(() => new BattleOutcomeService(gameDataContext, toast, battleStore), [gameDataContext, toast, battleStore, battleSessionId]);
-  const battleFlowService = useMemo(() => new BattleFlowService(useBattleStateStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService, battleSessionId]);
-  const actionExecutionService = useMemo(() => new ActionExecutionService(useBattleStateStore.getState, battleStore), [battleStore, battleSessionId]);
-  const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
+  const battleFlowService = useMemo(() => new BattleFlowService(battleStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService, battleSessionId]);
+  const actionExecutionService = useMemo(() => new ActionExecutionService(battleStore.getState, battleStore), [battleStore, battleSessionId]);
+  const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, battleStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
 
   // Cleanup timeout on unmount
   // Cleanup timeout on unmount (robust timeout cleanup)
@@ -136,8 +136,8 @@ export function useBattleLogic() {
     console.log("[useBattleLogic] battleStore object from hook:", battleStore);
     console.log("[useBattleLogic] typeof battleStore.setIsProcessingTurn from hook's battleStore:", typeof battleStore.setIsProcessingTurn);
     
-    const freshGetState = useBattleStateStore.getState();
-    console.log("[useBattleLogic] typeof useBattleStateStore.getState().setIsProcessingTurn from fresh getState():", typeof freshGetState.setIsProcessingTurn);
+    const freshGetState = battleStore.getState();
+    console.log("[useBattleLogic] typeof battleStore.getState().setIsProcessingTurn from fresh getState():", typeof freshGetState.setIsProcessingTurn);
 
     if (actionTimeout) {
       clearTimeout(actionTimeout);
@@ -146,7 +146,7 @@ export function useBattleLogic() {
     
     // Call action directly on the store instance
     console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via fresh getState()");
-    useBattleStateStore.getState().setIsProcessingTurn(false);
+    freshGetState.setIsProcessingTurn(false);
 
     setGameOverRef(null); // Reset gameOverRef as a new battle starts
 
@@ -158,15 +158,15 @@ export function useBattleLogic() {
         initialPartiesResult.enemyParty
       );
       // --- FORCE UNLOCK for new battle ---
-      useBattleStateStore.getState().setIsProcessingTurn(false);
+      freshGetState.setIsProcessingTurn(false);
       if (!battleStarted) {
-        setGameOverRef(useBattleStateStore.getState().gameOver); // Reflect immediate game over
+        setGameOverRef(battleStore.getState().gameOver); // Reflect immediate game over
         console.warn('[initializeBattleWrapper] battleFlowService.startBattle returned false');
         return false;
       }
       // Log state after initialization
-      const postInitState = useBattleStateStore.getState();
-      const uiState = useBattleUIStateStore.getState();
+      const postInitState = battleStore.getState();
+      const uiState = battleUIStore.getState();
       console.log('[initializeBattleWrapper] After startBattle:', {
         playerParty: postInitState.playerParty,
         enemyParty: postInitState.enemyParty,
