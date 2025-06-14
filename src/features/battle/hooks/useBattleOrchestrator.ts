@@ -11,9 +11,6 @@ import { BattleFlowService } from "@/features/battle/services/BattleFlowService"
 import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
 import { AIControllerService } from "@/features/battle/services/AIControllerService";
 import { BattleOutcomeService } from "@/features/battle/services/BattleOutcomeService";
-import { advanceToNextActorLogic } from "./turnManager";
-import { performPlayerAttackLogic, performEnemyActionLogic } from "./actionExecutor";
-import { initializeBattleLogic, checkAndHandleGameOverLogic, handleBattleOutcomeLogic, type InitializeBattleResult } from "./battleLifecycle";
 import { AUTO_BATTLE_ACTION_DELAY } from "@/features/battle/data/battleConstants";
 import { useSettingsStore } from "@/features/settings/useSettingsStore";
 
@@ -40,7 +37,7 @@ export function useBattleLogic() {
   const battleStore = useBattleStateStore();
   const battleUIStore = useBattleUIStateStore();
   const {
-    playerParty, enemyParty, battleLog, turnQueue, currentTurnIndex, roundCount,
+    playerParty, enemyParty, turnQueue, currentTurnIndex, roundCount,
     gameOver, battleOutcome, activePlayerOrbling,
     addLogMessage, setTurnQueue, setCurrentTurnIndex, setRoundCount,
     setGameOver, setBattleOutcome, setActivePlayerOrbling,
@@ -49,7 +46,7 @@ export function useBattleLogic() {
   // UI state
   const {
     selectedTarget, isTargeting, showActionButtons, isProcessingTurn,
-    setSelectedTarget, setIsTargeting, setShowActionButtons, setIsProcessingTurn, resetUIState
+    setSelectedTarget, setIsTargeting, setShowActionButtons, setIsProcessingTurn,
   } = battleUIStore;
 
   const currentActorForDisplayRef = useRef<Orbling | null>(null);
@@ -71,9 +68,6 @@ export function useBattleLogic() {
   useEffect(() => {
     gameOverRef.current = battleStore.gameOver;
   }, [battleStore.gameOver]);
-
-  const gameOver = battleStore.gameOver;
-  const setGameOverRef = battleStore.setGameOverRef;
 
   const clearAllActionTimeouts = useCallback(() => {
     clearActionTimeout();
@@ -135,7 +129,7 @@ export function useBattleLogic() {
   }, [actionExecutorContext]);
 
   const initiateAutoBattleAction = useCallback((actor: Orbling) => {
-    if (gameOver || actor.currentHp <= 0 || !actor.isPlayer || !isAutoBattleEnabled.current) {
+    if (gameOver || actor.currentHp <= 0 || !actor.isPlayer || !autoBattleSettings.isAutoBattleEnabled) {
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
       if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
@@ -225,8 +219,8 @@ export function useBattleLogic() {
     loggedTurnStartKeyRef.current = null;
     autoBattleSettings.setIsAutoBattleEnabled(false); // Use settings store setter
     
-    // Access the state property of the context and pass toast as second parameter
-    const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext.state, toast);
+    // Pass gameData property from context and toast as second parameter
+    const initialPartiesResult = BattleInitializationService.initializeBattle(gameDataContext.gameData, toast);
 
     if (initialPartiesResult.success && initialPartiesResult.playerParty && initialPartiesResult.enemyParty) {
       battleStore.initializeBattleParties(initialPartiesResult.playerParty, initialPartiesResult.enemyParty);
@@ -278,7 +272,7 @@ export function useBattleLogic() {
     }
 
     if (actorForProcessing.isPlayer) {
-      if (isAutoBattleEnabled.current) {
+      if (autoBattleSettings.isAutoBattleEnabled) {
         setShowActionButtons(false);
         setIsTargeting(false);
         setSelectedTarget(null);
