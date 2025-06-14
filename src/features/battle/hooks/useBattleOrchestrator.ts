@@ -109,23 +109,23 @@ export function useBattleLogic() {
     },
     uiActions: { setIsTargeting: battleUIStore.setIsTargeting, setShowActionButtons: battleUIStore.setShowActionButtons, setSelectedTarget: battleUIStore.setSelectedTarget },
     isHandlingActionDelayRef,
-    advanceTurnFunc: () => advanceToNextActorLogic(turnManagerContext),
-    checkGameOverFunc: () => checkAndHandleGameOverLogic(lifecycleContext, gameDataContext),
+    advanceTurnFunc: () => advanceToNextActorLogic(turnManagerContext as any),
+    checkGameOverFunc: () => checkAndHandleGameOverLogic(lifecycleContext as any, gameDataContext),
     actionTimeout,
     setActionTimeout,
     clearActionTimeout,
   }), [addLogMessage, updateOrblingHpInParty, battleUIStore.setIsTargeting, battleUIStore.setShowActionButtons, battleUIStore.setSelectedTarget, turnManagerContext, lifecycleContext, gameDataContext, actionTimeout, setActionTimeout, clearActionTimeout]);
 
   const checkGameOver = useCallback(() => {
-    return checkAndHandleGameOverLogic(lifecycleContext, gameDataContext);
+    return checkAndHandleGameOverLogic(lifecycleContext as any, gameDataContext);
   }, [lifecycleContext, gameDataContext]);
 
   const advanceTurn = useCallback(() => {
-    advanceToNextActorLogic(turnManagerContext);
+    advanceToNextActorLogic(turnManagerContext as any);
   }, [turnManagerContext]);
 
   const performAttack = useCallback((attacker: Orbling, target: Orbling) => {
-    performPlayerAttackLogic(attacker, target, actionExecutorContext);
+    performPlayerAttackLogic(attacker, target, actionExecutorContext as any);
   }, [actionExecutorContext]);
   
   // Helper function to access UI store actions directly
@@ -159,7 +159,7 @@ export function useBattleLogic() {
     getUIState: () => BattleUIState & BattleUIActions;
     actions: {
       addLogMessage: (message: string) => void;
-      updateOrblingHpInParty: (targetId: number, damage: number, isTargetPlayer: boolean) => boolean;
+      updateOrblingHpInParty: (targetId: number | string, damage: number, isTargetPlayer: boolean) => boolean;
     };
     uiActions: {
       setIsTargeting: (targeting: boolean) => void;
@@ -248,7 +248,7 @@ export function useBattleLogic() {
   };
 
   const performEnemyTurn = useCallback((enemy: Orbling) => {
-    performEnemyActionLogic(enemy, actionExecutorContext);
+    performEnemyActionLogic(enemy, actionExecutorContext as any);
   }, [actionExecutorContext]);
 
   const initiateAutoBattleAction = useCallback((actor: Orbling) => {
