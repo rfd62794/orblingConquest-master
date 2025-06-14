@@ -119,7 +119,12 @@ export function useBattleLogic() {
   // Memoize service instances
   // Pass the full battleStore instance for actions, and getState for direct state reads if needed by services
   const battleOutcomeService = useMemo(() => new BattleOutcomeService(gameDataContext, toast, battleStore), [gameDataContext, toast, battleStore, battleSessionId]);
-  const battleFlowService = useMemo(() => new BattleFlowService(useBattleStateStore.getState, battleStore, battleOutcomeService), [battleStore, battleOutcomeService, battleSessionId]);
+  const battleFlowService = useMemo(() => new BattleFlowService(
+    useBattleStateStore.getState, 
+    battleStore, 
+    battleOutcomeService, 
+    useBattleUIStateStore
+  ), [battleStore, battleOutcomeService, battleSessionId]);
   const actionExecutionService = useMemo(() => new ActionExecutionService(useBattleStateStore.getState, battleStore), [battleStore, battleSessionId]);
   const aiControllerService = useMemo(() => new AIControllerService(actionExecutionService, useBattleStateStore.getState, battleStore), [actionExecutionService, battleStore, battleSessionId]);
 
@@ -135,19 +140,15 @@ export function useBattleLogic() {
   const initializeBattleWrapper = useCallback((): boolean => {
     console.log("[useBattleLogic] initializeBattleWrapper called.");
     console.log("[useBattleLogic] battleStore object from hook:", battleStore);
-    console.log("[useBattleLogic] typeof battleStore.setIsProcessingTurn from hook's battleStore:", typeof battleStore.setIsProcessingTurn);
     
-    const freshGetState = useBattleStateStore.getState();
-    console.log("[useBattleLogic] typeof useBattleStateStore.getState().setIsProcessingTurn from fresh getState():", typeof freshGetState.setIsProcessingTurn);
-
     if (actionTimeout) {
       clearTimeout(actionTimeout);
       clearActionTimeout();
     }
     
-    // Call action directly on the store instance
+    // Call action directly on the UI store instance
     console.log("[useBattleLogic] Calling setIsProcessingTurn(false) via UI store");
-    setIsProcessingTurn(false);
+    useBattleUIStateStore.getState().setIsProcessingTurn(false);
 
     setGameOverRef(null); // Reset gameOverRef as a new battle starts
 
