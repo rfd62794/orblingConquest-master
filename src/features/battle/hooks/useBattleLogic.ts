@@ -324,6 +324,16 @@ export function useBattleLogic() {
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} passes their turn.`);
     battleFlowService.advanceTurn();
   }, [battleStore, battleFlowService]);
+  
+  const onDefendClick = useCallback(() => {
+    const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
+    const currentStoreState = useBattleStateStore.getState();
+    const uiState = useBattleUIStateStore.getState();
+    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || uiState.isTargeting || isAutoBattleEnabled || uiState.isProcessingTurn) return;
+    battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
+    battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
+    battleFlowService.advanceTurn();
+  }, [battleStore, battleFlowService]);
 
   const onAttackClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
