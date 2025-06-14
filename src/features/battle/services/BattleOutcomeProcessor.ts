@@ -80,8 +80,12 @@ export class BattleOutcomeProcessor {
         description: "You won the battle and gained rewards!" 
       });
     } else if (gameOverState === "enemy_win") {
-      // Create a default outcome for defeat
-      outcome = { totalXpAwarded: 0, totalRpAwarded: 0, individualResults: [] };
+      // Create a default outcome for defeat with properly typed empty array
+      outcome = { 
+        totalXpAwarded: 0, 
+        totalRpAwarded: 0, 
+        individualResults: [] as import('../interfaces/IGameDataManager').LevelUpResult[] 
+      };
       
       // Notify the player of defeat
       this.notificationService.notify({ 
