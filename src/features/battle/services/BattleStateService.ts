@@ -68,10 +68,7 @@ export interface BattleActions {
   resetBattleState: () => void;
   updateOrblingHpInParty: (targetId: number, damage: number, isTargetPlayer: boolean) => boolean;
   setActivePlayerOrbling: (orbling: Orbling | null) => void;
-  setSelectedTarget: (orbling: Orbling | null) => void;
-  setIsTargeting: (targeting: boolean) => void;
-  setShowActionButtons: (show: boolean) => void;
-  setIsProcessingTurn: (processing: boolean) => void;
+  // UI-related properties moved to BattleUIStateStore
   initializeBattleParties: (playerParty: Orbling[], enemyParty: Orbling[]) => void;
   setOrblingDefending: (orblingId: number, isPlayer: boolean, defending: boolean) => void;
 }
