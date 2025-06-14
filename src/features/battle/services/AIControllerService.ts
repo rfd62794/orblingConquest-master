@@ -1,6 +1,6 @@
 
 // src/services/AIControllerService.ts
-import type { Orbling, BattleStateActions, BattleState, useBattleStateStore } from './BattleStateService';
+import type { Orbling, BattleActions, BattleState, useBattleStateStore } from './BattleStateService';
 import { useBattleUIStateStore, type BattleUIActions } from './BattleUIStateStore';
 import type { ActionExecutionService } from './ActionExecutionService';
 
