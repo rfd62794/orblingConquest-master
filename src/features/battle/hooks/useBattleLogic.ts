@@ -309,6 +309,7 @@ export function useBattleLogic() {
     battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
     battleFlowService.advanceTurn();
   }, [battleStore, battleFlowService]);
+}
 
   const onPassTurnClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
@@ -444,5 +445,3 @@ export function useBattleLogic() {
     onPassTurnClick,
   };
 // NOTE: All UI state now comes from useBattleUIStateStore. If you add new UI state, add it here and migrate consumers accordingly.
-
-}
