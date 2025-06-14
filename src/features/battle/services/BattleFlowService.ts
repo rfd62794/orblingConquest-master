@@ -62,7 +62,7 @@ export class BattleFlowService {
     
     const firstTurnQueue = aliveCombatants.sort((a, b) => b.spd - a.spd);
     
-    this.getBattleUIState().setIsTargeting(true);
+    // Initialize UI state
     this.battleActions.setTurnQueue(firstTurnQueue);
     this.battleActions.setRoundCount(1);
     this.battleActions.setCurrentTurnIndex(0);
