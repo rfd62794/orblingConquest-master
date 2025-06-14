@@ -133,6 +133,79 @@ export function useBattleLogic() {
     return useBattleUIStateStore.getState();
   }, []);
 
+  // Helper functions for battle flow logic
+  const advanceToNextActorLogic = (context: any) => {
+    const { setCurrentTurnIndex, setRoundCount } = context;
+    const { currentTurnIndex, turnQueue, roundCount } = useBattleStateStore.getState();
+    
+    // Move to next actor in queue
+    const nextIndex = (currentTurnIndex + 1) % turnQueue.length;
+    setCurrentTurnIndex(nextIndex);
+    
+    // If we've gone through the whole queue, increment round
+    if (nextIndex === 0) {
+      setRoundCount(roundCount + 1);
+    }
+  };
+  
+  const checkAndHandleGameOverLogic = (lifecycleContext: any, gameDataContext: any) => {
+    const { setGameOver } = lifecycleContext;
+    const { playerParty, enemyParty } = useBattleStateStore.getState();
+    
+    const allPlayerDefeated = playerParty.every(o => o.currentHp <= 0);
+    const allEnemiesDefeated = enemyParty.every(o => o.currentHp <= 0);
+    
+    if (allPlayerDefeated || allEnemiesDefeated) {
+      setGameOver(true);
+      return true;
+    }
+    return false;
+  };
+  
+  const performPlayerAttackLogic = (attacker: Orbling, target: Orbling, context: any) => {
+    const { actions, uiActions, isHandlingActionDelayRef, advanceTurnFunc, checkGameOverFunc } = context;
+    
+    isHandlingActionDelayRef.current = true;
+    actions.addLogMessage(`${attacker.name} attacks ${target.name}!`);
+    
+    // Simulate attack execution
+    const actionExecutionService = new ActionExecutionService(
+      useBattleStateStore.getState,
+      useBattleStateStore.getState(),
+      useBattleUIStateStore
+    );
+    actionExecutionService.performAttackLogic(attacker, target);
+    
+    // Check for game over after attack
+    if (!checkGameOverFunc()) {
+      // If game not over, advance to next turn
+      setTimeout(() => {
+        isHandlingActionDelayRef.current = false;
+        advanceTurnFunc();
+      }, 1000); // 1 second delay for visual effect
+    } else {
+      isHandlingActionDelayRef.current = false;
+    }
+  };
+  
+  const performEnemyActionLogic = (enemy: Orbling, context: any) => {
+    const { getState, actions, isHandlingActionDelayRef, advanceTurnFunc, checkGameOverFunc } = context;
+    const { playerParty } = getState();
+    
+    // Find a living target
+    const livingTargets = playerParty.filter(o => o.currentHp > 0);
+    if (livingTargets.length === 0) {
+      checkGameOverFunc();
+      return;
+    }
+    
+    // Select random target
+    const target = livingTargets[Math.floor(Math.random() * livingTargets.length)];
+    
+    // Execute attack
+    performPlayerAttackLogic(enemy, target, context);
+  };
+
   const performEnemyTurn = useCallback((enemy: Orbling) => {
     performEnemyActionLogic(enemy, actionExecutorContext);
   }, [actionExecutorContext]);
