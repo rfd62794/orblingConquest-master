@@ -39,7 +39,7 @@ export function useBattleLogic() {
   // UI state
   const {
     selectedTarget, isTargeting, showActionButtons, isProcessingTurn,
-    setSelectedTarget, setIsTargeting, setShowActionButtons, setIsProcessingTurn, resetUIState
+    setSelectedTarget, setIsTargeting, setShowActionButtons, setIsProcessingTurn, resetBattleUIState
   } = battleUIStore;
 
   // Use global persistent auto-battle toggle
@@ -89,7 +89,7 @@ export function useBattleLogic() {
       battleStore.setBattleOutcome(null);
     }
     // Always reset UI state as well
-    resetUIState();
+    resetBattleUIState();
     // --- Confirmation Step 3: Log critical state after reset ---
     const postResetState = useBattleStateStore.getState();
     console.log('[resetBattleLogic] After reset:', {
@@ -207,7 +207,7 @@ export function useBattleLogic() {
       battleStore.setBattleOutcome(null);
     }
     // Always reset UI state as well
-    resetUIState();
+    resetBattleUIState();
     // Immediately initialize a new battle
     return initializeBattleWrapper();
   }, [battleStore, initializeBattleWrapper]);
@@ -304,12 +304,17 @@ export function useBattleLogic() {
       if (currentBattleStateFromStore.showActionButtons !== false) setShowActionButtons(false);
       if (currentBattleStateFromStore.isTargeting !== false) setIsTargeting(false);
       // For AI/auto-battle, activePlayerOrbling is usually null during the AI's "thinking"
-    if (currentStoreState.gameOver || !currentStoreState.activePlayerOrbling || currentStoreState.activePlayerOrbling.currentHp <= 0 || currentStoreState.isTargeting || isAutoBattleEnabled || currentStoreState.isProcessingTurn) return;
-    battleStore.setOrblingDefending(currentStoreState.activePlayerOrbling.id, true, true);
-    battleStore.addLogMessage(`${currentStoreState.activePlayerOrbling.name} is defending!`);
-    battleFlowService.advanceTurn();
-  }, [battleStore, battleFlowService]);
-}
+      
+      // AI turn processing logic will be handled by the appropriate service
+      const timeoutId = setTimeout(() => {
+        aiControllerService.processAITurn(actor, currentBattleStateFromStore.playerParty, currentBattleStateFromStore.enemyParty);
+        if (!gameOverRef) battleFlowService.advanceTurn();
+        setIsProcessingTurn(false);
+        clearActionTimeout();
+      }, ENEMY_ACTION_DELAY);
+      setActionTimeout(timeoutId);
+    }
+  }, [battleStore, battleFlowService, aiControllerService, clearActionTimeout, setActionTimeout, setIsProcessingTurn, setShowActionButtons, setIsTargeting, gameOverRef, isAutoBattleEnabled, ENEMY_ACTION_DELAY]);
 
   const onPassTurnClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
