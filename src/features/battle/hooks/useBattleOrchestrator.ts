@@ -84,12 +84,7 @@ export function useBattleLogic() {
     setGameOver(gameOver);
   }, [gameOver]);
 
-  // Sync isAutoBattleEnabled ref with store for effect/callback consistency
-  useEffect(() => {
-    if (typeof isAutoBattleEnabled === 'object' && isAutoBattleEnabled !== null && 'current' in isAutoBattleEnabled) {
-      isAutoBattleEnabled.current = isAutoBattleEnabled;
-    }
-  }, [isAutoBattleEnabled]);
+  // Removed redundant sync effect as we now handle this in the autoBattleSettings useEffect above
 
   // Ensure all timeouts are cleared on unmount for robust cleanup
   useEffect(() => {
