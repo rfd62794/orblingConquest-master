@@ -186,7 +186,7 @@ describe('Auto Battle System', () => {
     const { result } = renderHook(() => useBattleLogic());
     
     act(() => {
-      result.current.initializeBattle();
+      result.current.resetAndInitializeBattle();
     });
     
     // Verify that the battle initialization service was called
