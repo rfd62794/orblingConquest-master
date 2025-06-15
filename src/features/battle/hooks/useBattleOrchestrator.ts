@@ -570,7 +570,33 @@ export function useBattleLogic() {
             getState: useBattleStateStore.getState,
             getUIState: useBattleUIStateStore.getState,
             actions: {
-              addLogMessage
+              addLogMessage,
+              updateOrblingHpInParty: (targetId, damage, isTargetPlayer) => {
+                // Get the current state
+                const state = useBattleStateStore.getState();
+                const targetParty = isTargetPlayer ? state.playerParty : state.enemyParty;
+                const targetIndex = targetParty.findIndex(o => o.id === targetId);
+                
+                if (targetIndex === -1) return false;
+                
+                // Update the HP
+                const updatedTarget = {
+                  ...targetParty[targetIndex],
+                  currentHp: Math.max(0, targetParty[targetIndex].currentHp - damage)
+                };
+                
+                // Update the appropriate party
+                const updatedParty = [...targetParty];
+                updatedParty[targetIndex] = updatedTarget;
+                
+                if (isTargetPlayer) {
+                  useBattleStateStore.getState().setPlayerParty(updatedParty);
+                } else {
+                  useBattleStateStore.getState().setEnemyParty(updatedParty);
+                }
+                
+                return true;
+              }
             },
             uiActions: {
               setShowActionButtons: useBattleUIStateStore.getState().setShowActionButtons,
