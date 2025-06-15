@@ -274,7 +274,11 @@ export function useBattleLogic() {
         isAutoBattleEnabled: autoBattleSettings.isAutoBattleEnabled
       });
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
-      if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
+      if (isProcessingTurnRef.current) {
+        console.log('[AutoBattle] Early return (actor invalid/dead/auto-off): resetting isProcessingTurnRef.current to false');
+        isProcessingTurnRef.current = false;
+      }
+      if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
       }
       return;
@@ -288,7 +292,11 @@ export function useBattleLogic() {
       console.log('[AutoBattle] No living enemies to target.');
       addLogMessage("Auto-Battle: No living enemies to target.");
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
-      if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
+      if (isProcessingTurnRef.current) {
+        console.log('[AutoBattle] Early return (no living enemies): resetting isProcessingTurnRef.current to false');
+        isProcessingTurnRef.current = false;
+      }
+      if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
       }
       return;
