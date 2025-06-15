@@ -340,11 +340,10 @@ export function useBattleLogic() {
 
   // Centralized lock reset helper to ensure consistent lock management
   const resetProcessingLock = useCallback((reason: string) => {
-    if (isProcessingTurnRef.current) {
-      isProcessingTurnRef.current = false;
-      setIsProcessingTurn(false);
-      console.log(`[AutoBattle] Lock Reset: ${reason}`);
-    }
+    // Always reset the lock regardless of current state to ensure we don't get stuck
+    isProcessingTurnRef.current = false;
+    setIsProcessingTurn(false);
+    console.log(`[AutoBattle] Lock Reset: ${reason}`);
   }, [setIsProcessingTurn]);
 
   const toggleAutoBattle = useCallback(() => {
