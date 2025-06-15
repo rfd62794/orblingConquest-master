@@ -236,15 +236,30 @@ export function useBattleLogic() {
     const { getState, actions, isHandlingActionDelayRef, advanceTurnFunc, checkGameOverFunc } = context;
     const { playerParty } = getState();
     
+    console.log('[EnemyAction] Enemy action logic for', enemy.name);
+    
+    // Check if enemy is alive first
+    if (enemy.currentHp <= 0) {
+      console.log('[EnemyAction] Enemy is defeated, skipping turn');
+      actions.addLogMessage(`${enemy.name} is defeated and cannot act.`);
+      advanceTurnFunc();
+      return;
+    }
+    
     // Find a living target
     const livingTargets = playerParty.filter((o: Orbling) => o.currentHp > 0);
     if (livingTargets.length === 0) {
-      checkGameOverFunc();
+      console.log('[EnemyAction] No living player targets, checking game over');
+      if (!checkGameOverFunc()) {
+        // If game isn't over for some reason, advance turn
+        advanceTurnFunc();
+      }
       return;
     }
     
     // Select random target
     const target = livingTargets[Math.floor(Math.random() * livingTargets.length)];
+    console.log('[EnemyAction] Selected target:', target.name);
     
     // Execute attack
     performPlayerAttackLogic(enemy, target, context);
