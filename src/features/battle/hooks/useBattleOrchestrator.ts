@@ -457,9 +457,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
         setShowActionButtons(true);
         setIsTargeting(false);
         setSelectedTarget(null);
-        isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+        resetProcessingLock('Player turn with auto-battle disabled');
       }
     } else {
       setShowActionButtons(false);
