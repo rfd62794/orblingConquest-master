@@ -581,75 +581,8 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
 
 
 
-useEffect(() => { // mainTurnProcessingEffect
-  if (gameOverRef) {
-    if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
-    return;
-  }
-  if (!isGameLoaded || !initialBattleSetupDoneRef.current) {
-    if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
-    return;
-  }
-  if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
-  
-  const storeSnapshot = useBattleStateStore.getState();
-  const uiStateSnapshot = useBattleUIStateStore.getState();
-  if (isProcessingTurnRef.current && !(uiStateSnapshot.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
-
-  const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
-  const actorForProcessing = actorFromQueue || null;
-  
-  currentActorForDisplayRef.current = actorForProcessing;
-
-  if (!actorForProcessing || actorForProcessing.currentHp <= 0) {
-    if (!checkGameOver()) {
-      advanceTurn();
-    } else {
-      if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
-    }
-    return;
-  }
-
-  isProcessingTurnRef.current = true;
-  battleStore.setActivePlayerOrbling(actorForProcessing.isPlayer ? actorForProcessing : null);
-
-  const turnKey = `${storeSnapshot.roundCount}-${actorForProcessing.id}`;
-  if (loggedTurnStartKeyRef.current !== turnKey) {
-    battleStore.addLogMessage(`${actorForProcessing.isPlayer ? '' : 'Enemy '}${actorForProcessing.name}'s turn.`);
-    loggedTurnStartKeyRef.current = turnKey;
-  }
-
-  if (actorForProcessing.isPlayer) {
-    if (isAutoBattleEnabledRef.current) {
-      setShowActionButtons(false);
-      setIsTargeting(false);
-      setSelectedTarget(null);
-      initiateAutoBattleAction(actorForProcessing);
-    } else {
-      setShowActionButtons(true);
-      setIsTargeting(false);
-      setSelectedTarget(null);
-      isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
-    }
-  } else {
-    setShowActionButtons(false);
-    setIsTargeting(false);
-    setSelectedTarget(null);
-    performEnemyTurn(actorForProcessing);
-  }
-}, [
-  isGameLoaded, currentTurnIndex, roundCount, turnQueue, playerParty, enemyParty, gameOver, showActionButtons, activePlayerOrbling, // Store states
-  battleStore, // Direct store actions
-  advanceTurn, initiateAutoBattleAction, performEnemyTurn, checkGameOver // Callbacks
-]);
+// Removed duplicate main turn processing effect - this was causing the lock issue
+// The original effect is already defined earlier in the file
 
 useEffect(() => { // Sync player orbling names from GameDataContext to battle state
   if (!isGameLoaded || !initialBattleSetupDoneRef.current || !battleStore.playerParty.length) return;
