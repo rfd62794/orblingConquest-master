@@ -360,6 +360,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
         if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
           isProcessingTurnRef.current = true;
+          console.log('[AutoBattle][mainTurnEffect] isProcessingTurnRef.current set to true', { actor: actorForProcessing });
           initiateAutoBattleAction(currentActiveOrbling);
         }
       }
