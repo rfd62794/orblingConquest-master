@@ -561,7 +561,7 @@ export function useBattleLogic() {
     
     // Process turn completion after the attack
     advanceTurn();
-  }, [advanceTurn, addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, isProcessingTurnRef, autoBattleSettings.isAutoBattleEnabled]);
+  }, [advanceTurn, addLogMessage, setIsTargeting, setShowActionButtons, gameOverRef, resetProcessingLock, autoBattleSettings.isAutoBattleEnabled]);
 
 
 
