@@ -14,13 +14,24 @@ const config = {
     '^.+\\.(jpg|jpeg|png|gif|webp|avif|svg)$': '<rootDir>/__mocks__/fileMock.js',
   },
   transform: {
-    // Use babel-jest to transpile tests with the next/babel preset
-    '^.+\\.(js|jsx|ts|tsx)$': ['ts-jest', { tsconfig: 'tsconfig.json' }],
+    // Use ts-jest for TypeScript files
+    '^.+\\.(ts|tsx)$': ['ts-jest', { 
+      tsconfig: 'tsconfig.json',
+      // Improve compatibility with modern syntax
+      isolatedModules: true,
+      // Use babel for JSX processing
+      babelConfig: true
+    }],
+    // Use babel-jest for JavaScript files
+    '^.+\\.(js|jsx)$': ['babel-jest', { presets: ['next/babel'] }],
   },
   transformIgnorePatterns: [
-    '/node_modules/',
+    // Transform node_modules that use ESM
+    '/node_modules/(?!(.*(react-day-picker|@radix-ui|@sinonjs))/)',
     '^.+\\.module\\.(css|sass|scss)$',
   ],
+  // Only run tests in our src directory, not in node_modules
+  testMatch: ['<rootDir>/src/**/__tests__/**/*.[jt]s?(x)', '<rootDir>/src/**/?(*.)+(spec|test).[jt]s?(x)'],
   testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/.next/'],
   collectCoverage: true,
   collectCoverageFrom: [
@@ -30,16 +41,9 @@ const config = {
     '!**/node_modules/**',
     '!**/.next/**',
   ],
-  // Temporarily disabled coverage thresholds to focus on fixing test failures
-  // Will re-enable with appropriate thresholds once tests are passing
-  // coverageThreshold: {
-  //   global: {
-  //     branches: 10,
-  //     functions: 10,
-  //     lines: 10,
-  //     statements: 10,
-  //   },
-  // },
+  // Disable coverage thresholds until we have more tests
+  coverageReporters: ['text', 'lcov', 'json-summary'],
+  coverageThreshold: null,
 };
 
 module.exports = config;
