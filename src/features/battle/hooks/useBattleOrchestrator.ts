@@ -513,12 +513,10 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       if (battleStore.gameOver) {
         battleOutcomeService.processBattleConclusion(battleStore.gameOver, battleStore.playerParty);
       }
-      if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+      resetProcessingLock('Battle outcome processed');
       clearAllActionTimeouts();
     }
-  }, [gameOver, battleStore.battleOutcome, lifecycleContext, gameDataContext, clearAllActionTimeouts, toast, battleStore]);
+  }, [gameOver, battleStore.battleOutcome, lifecycleContext, gameDataContext, clearAllActionTimeouts, resetProcessingLock, toast, battleStore]);
 
   const onAttackClick = useCallback(() => {
     const storeState = useBattleStateStore.getState();
