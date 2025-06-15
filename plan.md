@@ -5,6 +5,7 @@
 - **Tech Stack:** Next.js 15, React 18, TypeScript, TailwindCSS, Zustand
 - **Testing:** Jest, React Testing Library, ts-jest, MSW (Mock Service Worker)
 - **User Preferences:**
+  - User DOES NOT Possess Programming Knowledge
   - No GitHub automations or CI workflows
   - Always export test results to a text file after each run
   - Explanations must be clear and non-technical where possible
@@ -37,8 +38,7 @@
 - Jest sometimes fails to discover tests due to script chaining or config
 - Coverage threshold is set to 0% temporarily (should be increased after stability)
 
-<details>
-<summary>Completed Tasks (click to expand)</summary>
+### Completed Tasks
 
 - Identified and catalogued SOLID violations in major services
 - Selected and set up Jest, React Testing Library, ts-jest, MSW
@@ -53,5 +53,3 @@
 - Created shared `Orbling` type and resolved duplicate identifier errors
 - Excluded node_modules from Jest runs
 - Improved Zustand store mocks (partial)
-
-</details>
