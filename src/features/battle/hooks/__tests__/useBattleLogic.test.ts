@@ -67,9 +67,13 @@ jest.mock('../../../battle/services/BattleStateService', () => {
     setOrblingDefending: jest.fn(),
   };
 
+  // Create a mock implementation that includes getState
+  const mockUseBattleStateStore = jest.fn(() => mockStore);
+  mockUseBattleStateStore.getState = jest.fn(() => mockStore);
+
   return {
     ...actualModule,
-    useBattleStateStore: jest.fn(() => mockStore),
+    useBattleStateStore: mockUseBattleStateStore,
   };
 });
 
