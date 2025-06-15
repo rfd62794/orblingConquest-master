@@ -277,6 +277,8 @@ export function useBattleLogic() {
       if (isProcessingTurnRef.current) {
         console.log('[AutoBattle] Early return (actor invalid/dead/auto-off): resetting isProcessingTurnRef.current to false');
         isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       }
       if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
@@ -295,6 +297,8 @@ export function useBattleLogic() {
       if (isProcessingTurnRef.current) {
         console.log('[AutoBattle] Early return (no living enemies): resetting isProcessingTurnRef.current to false');
         isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       }
       if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
@@ -367,6 +371,8 @@ export function useBattleLogic() {
       if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
         clearAllActionTimeouts();
         isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       }
     }
   }, [addLogMessage, battleStore, initiateAutoBattleAction, clearAllActionTimeouts]);
@@ -375,6 +381,8 @@ export function useBattleLogic() {
   const initializeBattleWrapper = useCallback((): boolean => {
     clearAllActionTimeouts();
     isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
     isHandlingActionDelayRef.current = false;
     isAutoProcessingCurrentActorRef.current = false;
     initialBattleSetupDoneRef.current = false;
@@ -390,6 +398,8 @@ export function useBattleLogic() {
       return true;
     } else {
       if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       return false;
     }
   }, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, checkGameOver]);
@@ -398,10 +408,14 @@ export function useBattleLogic() {
   useEffect(() => {
     if (gameOverRef) {
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       return;
     }
     if (!isGameLoaded || !initialBattleSetupDoneRef.current) {
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       return;
     }
     if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
@@ -420,6 +434,8 @@ export function useBattleLogic() {
         advanceTurn();
       } else {
         if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       }
       return;
     }
@@ -444,6 +460,8 @@ export function useBattleLogic() {
         setIsTargeting(false);
         setSelectedTarget(null);
         isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       }
     } else {
       setShowActionButtons(false);
@@ -500,6 +518,8 @@ export function useBattleLogic() {
         battleOutcomeService.processBattleConclusion(battleStore.gameOver, battleStore.playerParty);
       }
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       clearAllActionTimeouts();
     }
   }, [gameOver, battleStore.battleOutcome, lifecycleContext, gameDataContext, clearAllActionTimeouts, toast, battleStore]);
@@ -524,6 +544,8 @@ export function useBattleLogic() {
     if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !uiState.isTargeting || autoBattleSettings.isAutoBattleEnabled) {
       if (uiState.isTargeting && !autoBattleSettings.isAutoBattleEnabled) {
         if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
         setShowActionButtons(true);
         setIsTargeting(false);
       }
@@ -533,6 +555,8 @@ export function useBattleLogic() {
     if (target.isPlayer === storeState.activePlayerOrbling.isPlayer) {
       addLogMessage("Cannot target your own team members for an attack!");
       if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
       setIsTargeting(false);
       setShowActionButtons(true);
       return;
@@ -559,10 +583,14 @@ export function useBattleLogic() {
 useEffect(() => { // mainTurnProcessingEffect
   if (gameOverRef) {
     if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
     return;
   }
   if (!isGameLoaded || !initialBattleSetupDoneRef.current) {
     if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
     return;
   }
   if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
@@ -581,6 +609,8 @@ useEffect(() => { // mainTurnProcessingEffect
       advanceTurn();
     } else {
       if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
     }
     return;
   }
@@ -605,6 +635,8 @@ useEffect(() => { // mainTurnProcessingEffect
       setIsTargeting(false);
       setSelectedTarget(null);
       isProcessingTurnRef.current = false;
+setIsProcessingTurn(false);
+console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
     }
   } else {
     setShowActionButtons(false);
