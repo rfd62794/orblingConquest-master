@@ -58,6 +58,8 @@
     "zustand": "^4.5.4"
   },
   "devDependencies": {
+    "@babel/core": "^7.27.4",
+    "@babel/preset-env": "^7.27.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -65,6 +67,7 @@
     "@types/node": "^20",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
+    "babel-jest": "^30.0.0",
     "eslint": "9.29.0",
     "eslint-config-next": "15.3.3",
     "genkit-cli": "^1.8.0",
