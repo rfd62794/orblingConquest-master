@@ -13,7 +13,8 @@
     "test": "jest --passWithNoTests && node scripts/export-test-results.js",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage --passWithNoTests && node scripts/export-test-results.js",
-    "test:export": "node scripts/export-test-results.js"
+    "test:export": "node scripts/export-test-results.js",
+    "pretest": "node scripts/export-test-results.js --mkdir-only"
   },
   "dependencies": {
     "@genkit-ai/googleai": "^1.8.0",
