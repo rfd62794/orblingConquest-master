@@ -1,4 +1,4 @@
-import { Orbling } from "../types/Orbling"; // Import from the correct relative path
+import { Orbling } from "../types/Orbling";
 
 /**
  * Service for handling Orbling synthesis (breeding).
@@ -31,7 +31,6 @@ export class SynthesisService {
       currentMp: 5,
       statusEffects: [],
       rp: (parent1.rp + parent2.rp) / 2, // Example: Average RP
-      // Add other relevant properties based on your Orbling type
     };
 
     console.warn("SynthesisService.synthesizeOrblings: Synthesis logic not fully implemented.");
