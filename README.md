@@ -65,7 +65,18 @@ Orbling Conquest is a turn-based RPG web app where you crash-land on an uncharte
   npm run lint
   ```
 
-- **Testing:** (add tests in `/__tests__/` and run via your preferred runner)
+- **Testing:**
+
+  ```sh
+  # Run all tests
+  npm test
+
+  # Run tests in watch mode (for development)
+  npm run test:watch
+
+  # Run tests with coverage report
+  npm run test:coverage
+  ```
 
 - **Build for Production:**
 

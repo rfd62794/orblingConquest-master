@@ -156,7 +156,7 @@ describe('useBattleLogic', () => {
     const { result } = renderHook(() => useBattleLogic());
     
     expect(result.current).toBeDefined();
-    expect(result.current.initializeBattle).toBeDefined();
+    expect(result.current.resetAndInitializeBattle).toBeDefined();
     expect(result.current.resetBattleLogic).toBeDefined();
     expect(result.current.onAttackClick).toBeDefined();
     expect(result.current.onDefendClick).toBeDefined();
@@ -165,11 +165,11 @@ describe('useBattleLogic', () => {
     expect(result.current.toggleAutoBattle).toBeDefined();
   });
 
-  it('should initialize battle when initializeBattle is called', () => {
+  it('should initialize battle when resetAndInitializeBattle is called', () => {
     const { result } = renderHook(() => useBattleLogic());
     
     act(() => {
-      result.current.initializeBattle();
+      result.current.resetAndInitializeBattle();
     });
     
     // Verify that the battle initialization service was called
