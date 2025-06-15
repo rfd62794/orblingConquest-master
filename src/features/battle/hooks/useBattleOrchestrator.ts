@@ -411,15 +411,11 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
   // Main turn processing effect: robustly manages actor selection, refs, and timeout logic
   useEffect(() => {
     if (gameOverRef) {
-      if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+      resetProcessingLock('Game over');
       return;
     }
     if (!isGameLoaded || !initialBattleSetupDoneRef.current) {
-      if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+      resetProcessingLock('Game not loaded or battle setup incomplete');
       return;
     }
     if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
@@ -437,9 +433,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       if (!checkGameOver()) {
         advanceTurn();
       } else {
-        if (isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+        resetProcessingLock('No valid actor or actor is defeated');
       }
       return;
     }
