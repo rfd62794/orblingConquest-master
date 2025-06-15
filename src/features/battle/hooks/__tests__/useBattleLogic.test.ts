@@ -2,13 +2,20 @@ import { renderHook, act } from '@testing-library/react';
 import { useBattleLogic } from '../useBattleLogic';
 
 // Mock the dependencies
-jest.mock('react', () => ({
-  ...jest.requireActual('react'),
-  useState: jest.fn(),
-  useEffect: jest.fn(),
-  useCallback: jest.fn((cb) => cb),
-  useMemo: jest.fn((cb) => cb()),
-}));
+jest.mock('react', () => {
+  const originalReact = jest.requireActual('react');
+  return {
+    ...originalReact,
+    // Provide a proper implementation of useState that returns a stateful value and a function to update it
+    useState: jest.fn().mockImplementation(originalReact.useState),
+    // Keep the original useEffect implementation
+    useEffect: jest.fn().mockImplementation(originalReact.useEffect),
+    // Keep the original useCallback implementation
+    useCallback: jest.fn().mockImplementation(originalReact.useCallback),
+    // Keep the original useMemo implementation
+    useMemo: jest.fn().mockImplementation(originalReact.useMemo)
+  };
+});
 
 jest.mock('../../../../shared/contexts/GameDataContext', () => ({
   useGameData: jest.fn(() => ({
