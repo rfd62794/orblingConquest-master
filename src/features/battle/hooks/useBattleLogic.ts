@@ -11,7 +11,8 @@ import { BattleInitializationService } from "@/features/battle/services/BattleIn
 import { BattleFlowService } from "@/features/battle/services/BattleFlowService";
 import { ActionExecutionService } from "@/features/battle/services/ActionExecutionService";
 import { AIControllerService } from "@/features/battle/services/AIControllerService";
-import { BattleOutcomeService } from "@/features/battle/services/BattleOutcomeService";
+import { BattleOutcomeFactory } from '../services/BattleOutcomeFactory';
+import { BattleOutcomeProcessor } from '../services/BattleOutcomeProcessor';
 import { AUTO_BATTLE_ACTION_DELAY, ENEMY_ACTION_DELAY, PLAYER_ACTION_DELAY } from "@/features/battle/data/battleConstants";
 
 export type { Orbling, BattleOutcome };
@@ -123,13 +124,12 @@ export function useBattleLogic() {
 
   // Memoize service instances
   // Pass the full battleStore instance for actions, and getState for direct state reads if needed by services
-  const battleOutcomeService = useMemo(() => new BattleOutcomeService(gameDataContext, toast, battleStore), [gameDataContext, toast, battleStore, battleSessionId]);
   const battleFlowService = useMemo(() => new BattleFlowService(
     useBattleStateStore.getState, 
     battleStore, 
-    battleOutcomeService, 
-    useBattleUIStateStore
-  ), [battleStore, battleOutcomeService, battleSessionId]);
+    gameDataContext, 
+    toast
+  ), [battleStore, gameDataContext, toast, battleSessionId]);
   const actionExecutionService = useMemo(() => new ActionExecutionService(
     useBattleStateStore.getState, 
     battleStore,
@@ -333,7 +333,7 @@ export function useBattleLogic() {
       }, ENEMY_ACTION_DELAY);
       setActionTimeout(timeoutId);
     }
-  }, [battleStore, battleFlowService, aiControllerService, clearActionTimeout, setActionTimeout, setShowActionButtons, setIsTargeting, gameOverRef, isAutoBattleEnabled, ENEMY_ACTION_DELAY]);
+  }, [battleStore, battleFlowService, aiControllerService, clearActionTimeout, setActionTimeout, setShowActionButtons, setIsTargeting, gameOverRef, isAutoBattleEnabled, setIsProcessingTurn, currentActorId, ENEMY_ACTION_DELAY]);
 
   const onPassTurnClick = useCallback(() => {
     const isAutoBattleEnabled = useSettingsStore.getState().isAutoBattleEnabled;
@@ -473,7 +473,7 @@ export function useBattleLogic() {
     onTargetSelect,
     updateOrblingName: updateOrblingNameInBattle,
     toggleAutoBattle,
-    currentActorForDisplay,
+     currentActorForDisplay,
     isBattleReady,
     onDefendClick,
     onPassTurnClick,
