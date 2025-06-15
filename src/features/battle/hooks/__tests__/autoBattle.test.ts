@@ -73,7 +73,10 @@ jest.mock('../../../battle/services/BattleStateService', () => {
 
   // Create a mock implementation that includes getState
   const mockUseBattleStateStore = jest.fn(() => mockStore);
-  mockUseBattleStateStore.getState = jest.fn(() => mockStore);
+  // Add getState as a property to the function
+  Object.defineProperty(mockUseBattleStateStore, 'getState', {
+    value: jest.fn(() => mockStore)
+  });
 
   return {
     useBattleStateStore: mockUseBattleStateStore,
@@ -94,7 +97,10 @@ jest.mock('../../../battle/services/BattleUIStateStore', () => {
 
   // Create a mock implementation that includes getState
   const mockUseBattleUIStateStore = jest.fn(() => mockUIStore);
-  mockUseBattleUIStateStore.getState = jest.fn(() => mockUIStore);
+  // Add getState as a property to the function
+  Object.defineProperty(mockUseBattleUIStateStore, 'getState', {
+    value: jest.fn(() => mockUIStore)
+  });
 
   return {
     useBattleUIStateStore: mockUseBattleUIStateStore,
