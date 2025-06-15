@@ -10,7 +10,34 @@
   - Always export test results to a text file after each run
   - Explanations must be clear and non-technical where possible
 
+## Feature Audit (2025-06-15)
+
+### Battle System
+- **Implemented:** Core services for battle flow, outcome, and party management (`BattleFlowService`, `BattleOutcomeService`, `PartyManagementService`, etc.).
+- **Partial:** Some logic is placeholder or has TODOs (e.g., party validation, round logic, state transitions).
+- **Next Actions:** Add unit tests for battle logic, complete TODOs, and write integration tests for full battle scenarios.
+
+### Orbling Management
+- **Implemented:** Stat calculation and repository patterns (`OrblingStatEngine`, `OrblingDataRepository`).
+- **Partial:** Stat calculation logic may be incomplete or placeholder; needs more robust tests.
+- **Next Actions:** Expand stat calculation logic, add tests for Orbling evolution/upgrade flows.
+
+### Synthesis/Breeding
+- **Stub:** `SynthesisService` exists but synthesis logic is not fully implemented.
+- **Next Actions:** Implement full synthesis logic (inheritance, stat mixing, skill transfer), then add tests.
+
+### Exploration & Encounters
+- **Partial:** `EncounterGenerationService` generates random encounters, but enemy/area logic is basic.
+- **Next Actions:** Expand encounter logic, add tests for exploration and encounter flows.
+
+### Status Effects
+- **Stub/Partial:** `StatusEffectService` exists with some methods, but mostly TODOs.
+- **Next Actions:** Implement status effect application/removal fully, add tests for edge cases.
+
+---
+
 ## Current Goal
+Codebase audit & feature roadmap.
 
 - Fix remaining failing test suites
 - Fix Zustand mocks so tests pass
