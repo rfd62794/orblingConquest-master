@@ -255,18 +255,37 @@ export function useBattleLogic() {
   }, [actionExecutorContext]);
 
   const initiateAutoBattleAction = useCallback((actor: Orbling) => {
+    console.log('[AutoBattle] initiateAutoBattleAction called', {
+      actor,
+      gameOver,
+      actorHp: actor.currentHp,
+      isPlayer: actor.isPlayer,
+      isAutoBattleEnabled: autoBattleSettings.isAutoBattleEnabled,
+      isAutoBattleEnabledRef: isAutoBattleEnabledRef.current,
+      isProcessingTurn: isProcessingTurnRef.current,
+      isHandlingActionDelay: isHandlingActionDelayRef.current,
+      isAutoProcessingCurrentActor: isAutoProcessingCurrentActorRef.current
+    });
     if (gameOver || actor.currentHp <= 0 || !actor.isPlayer || !autoBattleSettings.isAutoBattleEnabled) {
+      console.log('[AutoBattle] Skipping auto-battle action due to state:', {
+        gameOver,
+        actorHp: actor.currentHp,
+        isPlayer: actor.isPlayer,
+        isAutoBattleEnabled: autoBattleSettings.isAutoBattleEnabled
+      });
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
       if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
       }
       return;
     }
+    console.log(`[AutoBattle] Auto-Battle: ${actor.name} taking action...`);
     addLogMessage(`Auto-Battle: ${actor.name} taking action...`);
     const currentParties = useBattleStateStore.getState();
     const livingEnemies = currentParties.enemyParty.filter(o => o.currentHp > 0);
 
     if (livingEnemies.length === 0) {
+      console.log('[AutoBattle] No living enemies to target.');
       addLogMessage("Auto-Battle: No living enemies to target.");
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
       if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
@@ -280,15 +299,24 @@ export function useBattleLogic() {
     clearAllActionTimeouts();
     isAutoProcessingCurrentActorRef.current = true;
     // Store the timeout in Zustand store for robust cleanup
+    console.log('[AutoBattle] Setting timeout for auto-battle action', { delay: AUTO_BATTLE_ACTION_DELAY });
     const timeoutId = setTimeout(() => {
       isAutoProcessingCurrentActorRef.current = false;
       const latestActorState = useBattleStateStore.getState();
       const currentActorForAction = actor;
       const currentTargetForAction = randomEnemyTarget;
 
+      console.log('[AutoBattle] Auto-battle timeout triggered', {
+        currentActorForAction,
+        currentTargetForAction,
+        isAutoBattleEnabledRef: isAutoBattleEnabledRef.current,
+        gameOverRef: gameOverRef
+      });
       if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabledRef.current && !gameOverRef) {
+        console.log('[AutoBattle] Performing attack', { currentActorForAction, currentTargetForAction });
         performAttack(currentActorForAction, currentTargetForAction);
       } else {
+        console.log(`[AutoBattle] Auto-battle for ${actor.name} aborted.`);
         addLogMessage(`Auto-battle for ${actor.name} aborted.`);
         if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
           advanceTurn();
