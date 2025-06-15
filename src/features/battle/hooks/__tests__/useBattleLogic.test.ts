@@ -88,21 +88,14 @@ jest.mock('../../../battle/services/BattleUIStateStore', () => {
     setShowActionButtons: jest.fn(),
     resetBattleUIState: jest.fn(),
     setIsProcessingTurn: jest.fn(),
-    getState: jest.fn(() => ({
-      selectedTarget: null,
-      isTargeting: false,
-      showActionButtons: false,
-      isProcessingTurn: false,
-      setSelectedTarget: jest.fn(),
-      setIsTargeting: jest.fn(),
-      setShowActionButtons: jest.fn(),
-      resetBattleUIState: jest.fn(),
-      setIsProcessingTurn: jest.fn(),
-    })),
   };
 
+  // Create a mock implementation that includes getState
+  const mockUseBattleUIStateStore = jest.fn(() => mockUIStore);
+  mockUseBattleUIStateStore.getState = jest.fn(() => mockUIStore);
+
   return {
-    useBattleUIStateStore: jest.fn(() => mockUIStore),
+    useBattleUIStateStore: mockUseBattleUIStateStore,
   };
 });
 
