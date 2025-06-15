@@ -1,5 +1,4 @@
 import { Orbling } from "../types/Orbling"; // Import from the correct relative path
-import { Orbling } from "../types/Orbling"; // Assuming you have an Orbling type defined here
 
 /**
  * Service for handling Orbling synthesis (breeding).
