@@ -275,10 +275,8 @@ export function useBattleLogic() {
       });
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
       if (isProcessingTurnRef.current) {
-        console.log('[AutoBattle] Early return (actor invalid/dead/auto-off): resetting isProcessingTurnRef.current to false');
-        isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+        console.log('[AutoBattle] Early return (actor invalid/dead/auto-off)');
+        resetProcessingLock('Auto-battle actor invalid');
       }
       if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
@@ -295,10 +293,8 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       addLogMessage("Auto-Battle: No living enemies to target.");
       if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
       if (isProcessingTurnRef.current) {
-        console.log('[AutoBattle] Early return (no living enemies): resetting isProcessingTurnRef.current to false');
-        isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+        console.log('[AutoBattle] Early return (no living enemies)');
+        resetProcessingLock('No living enemies to target');
       }
       if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
