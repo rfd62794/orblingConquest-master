@@ -56,14 +56,14 @@ if (isDirectExecution && !isCalledFromTest) {
   // Exit with the same code as Jest
   process.exit(jestProcess.status);
 } else {
-  // This is being called from npm test, so just capture the last test run
-  console.log('Exporting results from the most recent test run...');
-  
-  // Try to find the most recent test output
-  const testOutput = fs.readFileSync(process.stderr.fd, 'utf8');
-  
-  // Write results to file
-  fs.writeFileSync(filePath, testOutput || 'No test output captured');
-  
+  // Called from npm test: re-run Jest and capture output to ensure results are exported
+  console.log('Running Jest to capture output for export...');
+  const jestProcess = spawnSync('npx', ['jest'], { 
+    encoding: 'utf8',
+    stdio: 'pipe',
+    shell: true
+  });
+  const testOutput = jestProcess.stdout || jestProcess.stderr || 'No output captured';
+  fs.writeFileSync(filePath, testOutput);
   console.log(`Test results exported to: ${filePath}`);
 }
