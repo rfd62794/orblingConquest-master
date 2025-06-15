@@ -388,9 +388,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
 
   const initializeBattleWrapper = useCallback((): boolean => {
     clearAllActionTimeouts();
-    isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+    resetProcessingLock('Battle initialization');
     isHandlingActionDelayRef.current = false;
     isAutoProcessingCurrentActorRef.current = false;
     initialBattleSetupDoneRef.current = false;
@@ -405,12 +403,10 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       initialBattleSetupDoneRef.current = true;
       return true;
     } else {
-      if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+      resetProcessingLock('Battle initialization failed');
       return false;
     }
-  }, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, checkGameOver]);
+  }, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, resetProcessingLock]);
 
   // Main turn processing effect: robustly manages actor selection, refs, and timeout logic
   useEffect(() => {
