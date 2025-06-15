@@ -442,12 +442,44 @@ export function useBattleLogic() {
     }
   }, [lifecycleContext, gameDataContext, toast, battleStore, clearAllActionTimeouts, resetProcessingLock]);
 
+  // Add a dedicated cleanup effect to ensure the lock is reset if component unmounts or dependencies change
+  useEffect(() => {
+    return () => {
+      // This will run when the component unmounts or dependencies change
+      resetProcessingLock('Cleanup effect');
+      clearAllActionTimeouts();
+    };
+  }, [resetProcessingLock, clearAllActionTimeouts]);
+
+  // Add a watchdog timer to detect and fix stuck locks
+  useEffect(() => {
+    // Set up a timer that periodically checks if the lock has been stuck for too long
+    const watchdogTimer = setInterval(() => {
+      const currentTime = Date.now();
+      const uiState = useBattleUIStateStore.getState();
+      
+      // If processing lock has been true for more than 5 seconds without any action, reset it
+      if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
+        console.log('[BattleLogic] Watchdog detected potentially stuck lock - resetting');
+        resetProcessingLock('Watchdog timer detected stuck lock');
+      }
+    }, 5000); // Check every 5 seconds
+    
+    return () => clearInterval(watchdogTimer);
+  }, [resetProcessingLock]);
+
   // Main turn processing effect: robustly manages actor selection, refs, and timeout logic
   useEffect(() => {
     console.log('[BattleLogic] Main Turn Effect START: actorId=' + 
       (turnQueue[currentTurnIndex]?.id || null) + 
       ', current IsProcessing=' + isProcessingTurnRef.current + 
       ', gameOver=' + gameOverRef.current);
+    
+    // Always reset the lock at the start of the effect to ensure we don't get stuck
+    if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
+      console.log('[BattleLogic] Resetting potentially stuck lock at start of effect');
+      resetProcessingLock('Start of turn effect - preventing stuck state');
+    }
       
     if (gameOverRef.current) {
       resetProcessingLock('Game over');
@@ -465,60 +497,115 @@ export function useBattleLogic() {
     const storeSnapshot = useBattleStateStore.getState();
     const uiState = useBattleUIStateStore.getState();
     
-    // If we're already processing a turn and it's not a player's turn with action buttons, bail out
-    if (isProcessingTurnRef.current && !(uiState.showActionButtons && storeSnapshot.activePlayerOrbling)) {
-      console.log('[BattleLogic] Main Turn Effect: Bailing out because reactive isProcessingTurn is already true.');
-      return;
-    }
-
-    const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
+    // Get the current actor from the turn queue
+    const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? 
+      storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
     const actorForProcessing = actorFromQueue || null;
     
-    currentActorForDisplayRef.current = actorForProcessing;
-
-    if (!actorForProcessing || actorForProcessing.currentHp <= 0) {
-      if (!checkGameOver()) {
-        advanceTurn();
-      } else {
-        resetProcessingLock('No valid actor or actor is defeated');
-      }
+    if (!actorForProcessing) {
+      console.log('[BattleLogic] No valid actor found for processing');
+      resetProcessingLock('No valid actor for processing');
       return;
     }
-
-    isProcessingTurnRef.current = true;
-    battleStore.setActivePlayerOrbling(actorForProcessing.isPlayer ? actorForProcessing : null);
-
-    const turnKey = `${storeSnapshot.roundCount}-${actorForProcessing.id}`;
-    if (loggedTurnStartKeyRef.current !== turnKey) {
-      battleStore.addLogMessage(`${actorForProcessing.isPlayer ? '' : 'Enemy '}${actorForProcessing.name}'s turn.`);
-      loggedTurnStartKeyRef.current = turnKey;
+    
+    // Only set processing lock if it's not already set
+    if (!isProcessingTurnRef.current) {
+      console.log('[BattleLogic] Setting processing lock for new turn');
+      isProcessingTurnRef.current = true;
+      useBattleUIStateStore.getState().setIsProcessingTurn(true);
+    } else {
+      console.log('[BattleLogic] Processing lock already set - continuing with caution');
     }
-
-    if (actorForProcessing.isPlayer) {
+    
+    // Find the actor in the appropriate party
+    const actorIsPlayer = actorForProcessing.isPlayer;
+    const actorParty = actorIsPlayer ? storeSnapshot.playerParty : storeSnapshot.enemyParty;
+    const actor = actorParty.find(o => o.id === actorForProcessing.id);
+    
+    if (!actor || actor.currentHp <= 0) {
+      console.log('[BattleLogic] Actor is null or defeated, advancing turn');
+      resetProcessingLock('Actor is null or defeated');
+      advanceTurn();
+      return;
+    }
+    
+    console.log(`[BattleLogic] Processing turn for ${actor.name} (${actor.id})`);
+    addLogMessage(`${actor.name}'s turn`);
+    
+    // If it's a player's turn, show action buttons and set active player
+    if (actor.isPlayer) {
+      useBattleUIStateStore.getState().setShowActionButtons(true);
+      useBattleStateStore.getState().setActivePlayerOrbling(actor);
+      
+      // If auto-battle is enabled, initiate auto action
       if (autoBattleSettings.isAutoBattleEnabled) {
-        setShowActionButtons(false);
-        setIsTargeting(false);
-        setSelectedTarget(null);
-        initiateAutoBattleAction(actorForProcessing);
+        console.log('[BattleLogic] Auto-battle enabled, initiating auto action');
+        initiateAutoBattleAction(actor);
       } else {
-        setShowActionButtons(true);
-        setIsTargeting(false);
-        setSelectedTarget(null);
-        resetProcessingLock('Player turn with auto-battle disabled');
+        // For manual player turns, we keep the lock on until they take an action
+        console.log('[BattleLogic] Manual player turn - waiting for user input');
       }
     } else {
-      setShowActionButtons(false);
-      setIsTargeting(false);
-      setSelectedTarget(null);
-      performEnemyTurn(actorForProcessing);
+      // Enemy turn logic
+      useBattleUIStateStore.getState().setShowActionButtons(false);
+      useBattleStateStore.getState().setActivePlayerOrbling(null);
+      
+      // Execute enemy action with a delay for visual effect
+      isHandlingActionDelayRef.current = true;
+      
+      // Clear any existing timeouts before setting a new one
+      clearAllActionTimeouts();
+      
+      const timeoutId = setTimeout(() => {
+        // First thing in the timeout: clear the action delay flag
+        isHandlingActionDelayRef.current = false;
+        
+        // Get fresh state
+        const currentGameOver = gameOverRef.current;
+        
+        // Only proceed if the actor is still alive and game isn't over
+        if (actor.currentHp > 0 && !currentGameOver) {
+          console.log(`[BattleLogic] Enemy ${actor.name} taking turn after delay`);
+          const actionExecutorContext: ActionExecutorContext = {
+            getState: useBattleStateStore.getState,
+            getUIState: useBattleUIStateStore.getState,
+            actions: {
+              addLogMessage
+            },
+            uiActions: {
+              setShowActionButtons: useBattleUIStateStore.getState().setShowActionButtons,
+              setIsTargeting: useBattleUIStateStore.getState().setIsTargeting,
+              setSelectedTarget: useBattleUIStateStore.getState().setSelectedTarget
+            },
+            isHandlingActionDelayRef,
+            advanceTurnFunc: advanceTurn,
+            checkGameOverFunc: checkGameOver,
+            actionTimeout: battleStore.actionTimeout,
+            setActionTimeout,
+            clearActionTimeout
+          };
+          
+          performEnemyActionLogic(actor, actionExecutorContext);
+        } else {
+          console.log(`[BattleLogic] Enemy ${actor.name} cannot act (defeated or game over)`);
+          resetProcessingLock('Enemy cannot act');
+          advanceTurn();
+        }
+      }, 1000); // 1 second delay for enemy turn visual effect
+      
+      // Store the timeout ID for cleanup
+      setActionTimeout(timeoutId);
     }
-  }, [
-    isGameLoaded, currentTurnIndex, roundCount, turnQueue, playerParty, enemyParty, gameOver, showActionButtons, activePlayerOrbling, battleStore, advanceTurn, initiateAutoBattleAction, performEnemyTurn, checkGameOver
-  ]); // All dependencies explicitly listed
+  }, [turnQueue, currentTurnIndex, isGameLoaded, gameOverRef, 
+    initialBattleSetupDoneRef, isHandlingActionDelayRef, isAutoProcessingCurrentActorRef, 
+    isProcessingTurnRef, resetProcessingLock, advanceTurn, addLogMessage, 
+    autoBattleSettings, initiateAutoBattleAction, clearAllActionTimeouts, setActionTimeout, 
+    performEnemyActionLogic, checkGameOver]); // Updated dependency array
 
-  // Sync player orbling names from GameDataContext to battle state and update all refs
+  // Sync player orbling names from GameDataContext to battle state
   useEffect(() => {
     if (!isGameLoaded || !initialBattleSetupDoneRef.current || !battleStore.playerParty.length) return;
+    
     let namesActuallyChanged = false;
     const updatedPlayerPartyData = battleStore.playerParty.map(battleOrbling => {
       const contextOrbling = contextPlayerOrblings.find(co => co.id === battleOrbling.id);
@@ -541,17 +628,20 @@ export function useBattleLogic() {
         return qo;
       });
       battleStore.setTurnQueue(updatedTurnQueue);
+      
+      // Update any references to player orblings
       if (currentActorForDisplayRef.current?.isPlayer) {
         const updatedActor = updatedPlayerPartyData.find(p => p.id === currentActorForDisplayRef.current?.id);
         if (updatedActor) currentActorForDisplayRef.current = updatedActor;
       }
+      
       const currentActivePlayer = battleStore.activePlayerOrbling;
       if (currentActivePlayer?.isPlayer) {
         const updatedActive = updatedPlayerPartyData.find(p => p.id === currentActivePlayer.id);
         if (updatedActive) battleStore.setActivePlayerOrbling(updatedActive);
       }
     }
-  }, [contextPlayerOrblings, isGameLoaded, battleStore]); // Dependency array is correct
+  }, [contextPlayerOrblings, isGameLoaded, battleStore]); // Player name sync effect
 
   // Handle battle outcome and robustly clear all timeouts/locks
   useEffect(() => {
