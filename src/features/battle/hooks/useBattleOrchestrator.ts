@@ -342,6 +342,15 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
     setActionTimeout(timeoutId); // Store timeout in Zustand for cleanup
   }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, gameOverRef]);
 
+  // Centralized lock reset helper to ensure consistent lock management
+  const resetProcessingLock = useCallback((reason: string) => {
+    if (isProcessingTurnRef.current) {
+      isProcessingTurnRef.current = false;
+      setIsProcessingTurn(false);
+      console.log(`[AutoBattle] Lock Reset: ${reason}`);
+    }
+  }, [setIsProcessingTurn]);
+
   const toggleAutoBattle = useCallback(() => {
     // Toggle auto battle state
     const newAutoBattleState = !autoBattleSettings.isAutoBattleEnabled;
@@ -360,7 +369,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
         if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !isAutoProcessingCurrentActorRef.current) {
           isProcessingTurnRef.current = true;
-          console.log('[AutoBattle][mainTurnEffect] isProcessingTurnRef.current set to true', { actor: actorForProcessing });
+          console.log('[AutoBattle][mainTurnEffect] isProcessingTurnRef.current set to true', { actor: currentActiveOrbling });
           initiateAutoBattleAction(currentActiveOrbling);
         }
       }
@@ -371,12 +380,10 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
       // Clear any pending actions
       if (currentActiveOrbling?.isPlayer && currentActiveOrbling.currentHp > 0 && !gameOverRef.current) {
         clearAllActionTimeouts();
-        isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+        resetProcessingLock('Auto-battle disabled');
       }
     }
-  }, [addLogMessage, battleStore, initiateAutoBattleAction, clearAllActionTimeouts]);
+  }, [addLogMessage, battleStore, initiateAutoBattleAction, clearAllActionTimeouts, resetProcessingLock]);
 
 
   const initializeBattleWrapper = useCallback((): boolean => {
