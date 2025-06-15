@@ -257,7 +257,7 @@ export function useBattleLogic() {
   const initiateAutoBattleAction = useCallback((actor: Orbling) => {
     console.log('[AutoBattle] initiateAutoBattleAction called', {
       actor,
-      gameOver,
+      gameOver: gameOverRef.current,
       actorHp: actor.currentHp,
       isPlayer: actor.isPlayer,
       isAutoBattleEnabled: autoBattleSettings.isAutoBattleEnabled,
@@ -266,75 +266,99 @@ export function useBattleLogic() {
       isHandlingActionDelay: isHandlingActionDelayRef.current,
       isAutoProcessingCurrentActor: isAutoProcessingCurrentActorRef.current
     });
-    if (gameOver || actor.currentHp <= 0 || !actor.isPlayer || !autoBattleSettings.isAutoBattleEnabled) {
+    
+    // Early return conditions - make sure to clean up and advance turn if needed
+    if (gameOverRef.current || actor.currentHp <= 0 || !actor.isPlayer || !autoBattleSettings.isAutoBattleEnabled) {
       console.log('[AutoBattle] Skipping auto-battle action due to state:', {
-        gameOver,
+        gameOver: gameOverRef.current,
         actorHp: actor.currentHp,
         isPlayer: actor.isPlayer,
         isAutoBattleEnabled: autoBattleSettings.isAutoBattleEnabled
       });
-      if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
-      if (isProcessingTurnRef.current) {
-        console.log('[AutoBattle] Early return (actor invalid/dead/auto-off)');
-        resetProcessingLock('Auto-battle actor invalid');
-      }
+      
+      // Clean up any processing flags
+      isAutoProcessingCurrentActorRef.current = false;
+      resetProcessingLock('Auto-battle actor invalid or auto-battle disabled');
+      
+      // Advance turn if we're not in the middle of another action and game isn't over
       if (!isHandlingActionDelayRef.current && !checkGameOver()) {
         advanceTurn();
       }
       return;
     }
+    
     console.log(`[AutoBattle] Auto-Battle: ${actor.name} taking action...`);
     addLogMessage(`Auto-Battle: ${actor.name} taking action...`);
+    
+    // Get fresh state from the store
     const currentParties = useBattleStateStore.getState();
     const livingEnemies = currentParties.enemyParty.filter(o => o.currentHp > 0);
 
+    // No enemies to target
     if (livingEnemies.length === 0) {
       console.log('[AutoBattle] No living enemies to target.');
       addLogMessage("Auto-Battle: No living enemies to target.");
-      if (isAutoProcessingCurrentActorRef.current) isAutoProcessingCurrentActorRef.current = false;
-      if (isProcessingTurnRef.current) {
-        console.log('[AutoBattle] Early return (no living enemies)');
-        resetProcessingLock('No living enemies to target');
-      }
-      if (!isHandlingActionDelayRef.current && !checkGameOver()) {
+      
+      // Clean up any processing flags
+      isAutoProcessingCurrentActorRef.current = false;
+      resetProcessingLock('No living enemies to target');
+      
+      // Check for game over or advance turn
+      if (!checkGameOver() && !isHandlingActionDelayRef.current) {
         advanceTurn();
       }
       return;
     }
+    
+    // Select a random enemy target
     const randomEnemyTarget = livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
 
     // Always clear all previous timeouts before setting a new one for auto-battle
     clearAllActionTimeouts();
     isAutoProcessingCurrentActorRef.current = true;
+    
     // Store the timeout in Zustand store for robust cleanup
     console.log('[AutoBattle] Setting timeout for auto-battle action', { delay: AUTO_BATTLE_ACTION_DELAY });
     const timeoutId = setTimeout(() => {
+      // First thing in the timeout: clear the auto processing flag
       isAutoProcessingCurrentActorRef.current = false;
-      const latestActorState = useBattleStateStore.getState();
+      
+      // Get the current state of actors
       const currentActorForAction = actor;
       const currentTargetForAction = randomEnemyTarget;
+      const gameIsOver = gameOverRef.current;
 
       console.log('[AutoBattle] Auto-battle timeout triggered', {
         currentActorForAction,
         currentTargetForAction,
         isAutoBattleEnabledRef: isAutoBattleEnabledRef.current,
-        gameOverRef: gameOverRef
+        gameOverRef: gameOverRef.current
       });
-      if (currentActorForAction?.currentHp > 0 && currentTargetForAction?.currentHp > 0 && isAutoBattleEnabledRef.current && !gameOverRef) {
+      
+      // Only perform attack if all conditions are still valid
+      if (currentActorForAction?.currentHp > 0 && 
+          currentTargetForAction?.currentHp > 0 && 
+          isAutoBattleEnabledRef.current && 
+          !gameIsOver) {
         console.log('[AutoBattle] Performing attack', { currentActorForAction, currentTargetForAction });
         performAttack(currentActorForAction, currentTargetForAction);
       } else {
         console.log(`[AutoBattle] Auto-battle for ${actor.name} aborted.`);
         addLogMessage(`Auto-battle for ${actor.name} aborted.`);
-        if (isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
-          advanceTurn();
-        } else if (!isProcessingTurnRef.current && !isHandlingActionDelayRef.current && !checkGameOver()) {
+        
+        // Make sure to reset the processing lock
+        resetProcessingLock('Auto-battle aborted');
+        
+        // Advance turn if not in action delay and game not over
+        if (!isHandlingActionDelayRef.current && !checkGameOver()) {
           advanceTurn();
         }
       }
+      
       // Always clear the timeout from the store after execution
       clearActionTimeout();
     }, AUTO_BATTLE_ACTION_DELAY);
+    
     setActionTimeout(timeoutId); // Store timeout in Zustand for cleanup
   }, [performAttack, advanceTurn, checkGameOver, addLogMessage, clearAllActionTimeouts, setActionTimeout, clearActionTimeout, gameOverRef]);
 
@@ -405,7 +429,12 @@ export function useBattleLogic() {
 
   // Main turn processing effect: robustly manages actor selection, refs, and timeout logic
   useEffect(() => {
-    if (gameOverRef) {
+    console.log('[BattleLogic] Main Turn Effect START: actorId=' + 
+      (turnQueue[currentTurnIndex]?.id || null) + 
+      ', current IsProcessing=' + isProcessingTurnRef.current + 
+      ', gameOver=' + gameOverRef.current);
+      
+    if (gameOverRef.current) {
       resetProcessingLock('Game over');
       return;
     }
@@ -413,11 +442,19 @@ export function useBattleLogic() {
       resetProcessingLock('Game not loaded or battle setup incomplete');
       return;
     }
-    if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) return;
+    if (isHandlingActionDelayRef.current || isAutoProcessingCurrentActorRef.current) {
+      console.log('[BattleLogic] Main Turn Effect: Bailing out because action delay or auto processing is active');
+      return;
+    }
     
     const storeSnapshot = useBattleStateStore.getState();
     const uiState = useBattleUIStateStore.getState();
-    if (isProcessingTurnRef.current && !(uiState.showActionButtons && storeSnapshot.activePlayerOrbling)) return;
+    
+    // If we're already processing a turn and it's not a player's turn with action buttons, bail out
+    if (isProcessingTurnRef.current && !(uiState.showActionButtons && storeSnapshot.activePlayerOrbling)) {
+      console.log('[BattleLogic] Main Turn Effect: Bailing out because reactive isProcessingTurn is already true.');
+      return;
+    }
 
     const actorFromQueue = (storeSnapshot.currentTurnIndex >= 0 && storeSnapshot.currentTurnIndex < storeSnapshot.turnQueue.length) ? storeSnapshot.turnQueue[storeSnapshot.currentTurnIndex] : null;
     const actorForProcessing = actorFromQueue || null;
