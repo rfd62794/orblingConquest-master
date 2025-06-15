@@ -19,11 +19,9 @@ const config = {
       tsconfig: 'tsconfig.json',
       // Improve compatibility with modern syntax
       isolatedModules: true,
-      // Use babel for JSX processing
-      babelConfig: true
     }],
-    // Use babel-jest for JavaScript files
-    '^.+\\.(js|jsx)$': ['babel-jest', { presets: ['next/babel'] }],
+    // Use ts-jest for JavaScript files
+    '^.+\\.(js|jsx)$': ['ts-jest', { tsconfig: 'tsconfig.json', isolatedModules: true }],
   },
   transformIgnorePatterns: [
     // Transform node_modules that use ESM
