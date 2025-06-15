@@ -36,6 +36,45 @@
 
 ---
 
+## Current Status & Blockers
+
+### Auto Battle System Blocker
+- **Critical Issue:** Auto Battle turn processing gets stuck; no turns advance.
+- **Symptoms:** Console repeatedly logs: `[BattleLogic] Main Turn Effect: Bailing out because reactive isProcessingTurn is already true.`
+- **Root Cause (Suspected):** The processing lock (`isProcessingTurnRef.current` and/or Zustand `isProcessingTurn`) is set to `true` and not reliably reset, causing the main turn effect to bail out.
+- **Attempted Fixes:**
+  - Reset lock in all early returns and effect cleanup.
+  - Synchronized Zustand store and ref for lock state.
+  - Added targeted diagnostic logging at lock acquisition in main turn effect.
+- **Current Diagnostic:** Lock is set in main turn effect, but turns still do not advance. Need to determine why lock is set and not released, and whether turn advancement is triggered.
+
+### Next Steps
+1. Review all code paths that set `isProcessingTurnRef.current = true` and ensure each is paired with a turn advancement or corresponding reset.
+2. Add/expand targeted diagnostic logging at each lock acquisition and reset location.
+3. Verify if and when `advanceTurn` is called after lock acquisition.
+4. Continue fixing root cause until turns advance reliably.
+5. Once fixed, add/expand unit and integration tests for Auto Battle.
+6. Run full test suite and export results to text file (ensure compliance with user rule).
+
+## Task List (2025-06-15)
+- [ ] Trace and unblock Auto Battle turn lock
+- [ ] Audit all `setIsProcessingTurn(true)` and lock reset locations
+- [ ] Ensure turn advancement after lock acquisition
+- [ ] Add/expand diagnostic logging for lock and turn state
+- [ ] Add unit/integration tests for Auto Battle
+- [ ] Run full test suite and export results to text file
+- [ ] Review gameplay for other critical bugs
+- [ ] Profile and optimize performance
+- [ ] Refactor for maintainability/readability
+
+## Key Diagnostic Findings
+- Lock is acquired in main turn effect, but turns do not advance.
+- Zustand store and ref are now synchronized, but issue persists.
+- Diagnostic logging is in place at main turn effect lock acquisition.
+
+## Current Goal
+Trace isProcessingTurn lock acquisition and unblock turns in Auto Battle system.
+
 ## Current Goal
 Codebase audit & feature roadmap.
 
