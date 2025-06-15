@@ -537,9 +537,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
     const uiState = useBattleUIStateStore.getState();
     if (gameOverRef.current || !storeState.activePlayerOrbling || storeState.activePlayerOrbling.currentHp <= 0 || target.currentHp <= 0 || !uiState.isTargeting || autoBattleSettings.isAutoBattleEnabled) {
       if (uiState.isTargeting && !autoBattleSettings.isAutoBattleEnabled) {
-        if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+        resetProcessingLock('Target selection invalid');
         setShowActionButtons(true);
         setIsTargeting(false);
       }
@@ -548,9 +546,7 @@ console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessing
     
     if (target.isPlayer === storeState.activePlayerOrbling.isPlayer) {
       addLogMessage("Cannot target your own team members for an attack!");
-      if(isProcessingTurnRef.current) isProcessingTurnRef.current = false;
-setIsProcessingTurn(false);
-console.log('[AutoBattle] Reset: isProcessingTurnRef.current and setIsProcessingTurn(false) called');
+      resetProcessingLock('Cannot target own team');
       setIsTargeting(false);
       setShowActionButtons(true);
       return;
