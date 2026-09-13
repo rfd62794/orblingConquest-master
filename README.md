@@ -9,7 +9,7 @@ Orbling Conquest is a turn-based RPG web app where you crash-land on an uncharte
 1. **Clone the repository:**
 
    ```sh
-   git clone <your-repo-url>
+   git clone https://github.com/rfd62794/orblingConquest-master.git
    cd orblingConquest-master
    ```
 
